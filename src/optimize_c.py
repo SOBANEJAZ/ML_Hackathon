@@ -8,6 +8,7 @@ import numpy as np
 import pandas as pd
 from scipy.optimize import Bounds, LinearConstraint, milp
 from scipy.sparse import lil_matrix
+from scipy.special import ndtr
 from scipy.stats import norm
 
 from src.simulator import replay_station_day
@@ -369,6 +370,60 @@ def solve_station_day_milp_v2(
     return shed_out
 
 
+def plan_station_day_beam(
+    demand: np.ndarray, available: np.ndarray, priority: np.ndarray, critical: np.ndarray,
+    sigma: np.ndarray, rho: float, width: int = 32,
+) -> np.ndarray:
+    """Rank partial schedules by expected unserved demand and accumulated outage penalties."""
+    n_feeders, hours = demand.shape
+    switchable = np.flatnonzero(critical == 0)
+    if len(switchable) <= 10:
+        bits = np.arange(1 << len(switchable))[:, None] >> np.arange(len(switchable))
+        masks = np.zeros((len(bits), n_feeders), dtype=np.int8)
+        masks[:, switchable] = bits & 1
+    else:
+        # Bound enumeration for larger stations with successively larger low-priority cuts.
+        by_priority = switchable[np.argsort(priority[switchable], kind="stable")]
+        masks = np.zeros((len(by_priority) + 1, n_feeders), dtype=np.int8)
+        masks[np.arange(1, len(masks)), by_priority] = 1
+        masks = np.cumsum(masks, axis=0, dtype=np.int8)
+    on = (1.0 - masks).T
+    total = np.zeros((1, n_feeders), dtype=np.int16)
+    streak = np.zeros_like(total)
+    paths = np.zeros((1, hours), dtype=np.int32)
+    costs = np.zeros(1)
+    for h in range(hours):
+        pickup = 1.0 + 0.12 * np.minimum(streak, 3)
+        mean = (pickup * demand[:, h]) @ on
+        error = pickup * sigma[:, h]
+        shared = error @ on
+        sd = np.sqrt((1.0 - rho) * (error ** 2 @ on) + rho * shared ** 2)
+        z = np.divide(
+            mean - available[h], sd, where=sd > 0, out=np.where(mean > available[h], np.inf, -np.inf),
+        )
+        # The polish samples a Gaussian mixture with a 10% wider-error component.
+        probability = 0.9 * ndtr(z) + 0.1 * ndtr(z / 1.5)
+        density = (0.9 * np.exp(-0.5 * z ** 2) + 0.15 * np.exp(-0.5 * (z / 1.5) ** 2)) / np.sqrt(2 * np.pi)
+        weighted_error = priority * sigma[:, h]
+        covariance = (1.0 - rho) * ((error * weighted_error) @ on) + rho * shared * (weighted_error @ on)
+        # An overload is more likely when the demand charged by the replay is also higher.
+        conditional_cost = np.divide(covariance, sd, where=sd > 0, out=np.zeros_like(sd)) * density
+        weighted_demand = priority * demand[:, h]
+        shed_cost = masks @ weighted_demand
+        penalties = 15.0 * ((total >= 6).astype(float) + (streak >= 2)) @ masks.T
+        next_cost = costs[:, None] + shed_cost + (weighted_demand.sum() - shed_cost) * probability
+        next_cost += conditional_cost + penalties
+
+        best = np.argsort(next_cost, axis=None, kind="stable")[:width]
+        parent, choice = np.unravel_index(best, next_cost.shape)
+        costs = next_cost[parent, choice]
+        paths = paths[parent].copy()
+        paths[:, h] = choice
+        total = total[parent] + masks[choice]
+        streak = (streak[parent] + 1) * masks[choice]
+    return masks[paths[0]].T.copy()
+
+
 def _feeder_weights_and_pen(s_row: np.ndarray) -> tuple[np.ndarray, float]:
     """Compute exact 24h active pickup weights and (daily + consec) penalty for ONE feeder."""
     act_w = np.ones(24, dtype=np.float64)
@@ -609,9 +664,11 @@ def optimize_full_plan(
         avail_h = sup_groups[(wid, gs, dt)]
         prio_f = f_meta["priority_weight"].to_numpy(dtype=np.float64)
         crit_f = f_meta["critical"].to_numpy(dtype=np.int8)
-        det_seed = int(wid) * 1009 + sum(ord(ch) * (idx + 1) for idx, ch in enumerate(str(gs)))
+        det_seed = (int(wid) * 1009 + sum(ord(ch) * (idx + 1) for idx, ch in enumerate(str(gs)))) % 2**32
 
-        if solver == "v2":
+        if solver == "beam":
+            shed_fh = plan_station_day_beam(d_fh, avail_h, prio_f, crit_f, sig_fh * sigma_scale, rho_corr)
+        elif solver == "v2":
             shed_fh = solve_station_day_milp_v2(
                 demand_fh=d_fh,
                 available_h=avail_h,
@@ -646,7 +703,7 @@ def optimize_full_plan(
                 priority_f=prio_f,
                 critical_f=crit_f,
                 init_shed_fh=shed_fh,
-                sigma_scale=sigma_scale if solver == "v2" else 1.0,
+                sigma_scale=sigma_scale if solver in {"v2", "beam"} else 1.0,
                 rho_corr=rho_corr,
                 n_scenarios=n_scenarios,
                 seed=det_seed,
@@ -659,7 +716,7 @@ def optimize_full_plan(
 
     max_workers = min(4, os.cpu_count() or 2, max(1, len(staged)))
     out_rows = []
-    if use_mc_polish and max_workers > 1 and len(staged) > 1:
+    if solver != "beam" and use_mc_polish and max_workers > 1 and len(staged) > 1:
         with ThreadPoolExecutor(max_workers=max_workers) as ex:
             for chunk in ex.map(_polish_one, staged):
                 out_rows.extend(chunk)

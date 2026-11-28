@@ -93,3 +93,48 @@ def test_milp_handles_pickup_and_critical_lock():
     assert bd["overload_station_hours"] == 0
     assert abs(cost - 8.0) < 1e-6
 
+
+def test_beam_plan_repeats_and_accounts_for_pickup():
+    from src.optimize_c import plan_station_day_beam
+
+    demand = np.full((3, 24), 4.0)
+    available = np.full(24, 15.0)
+    available[[10, 11]] = [8.5, 12.2]
+    priority = np.array([1.0, 2.0, 10.0])
+    critical = np.array([0, 0, 1])
+    args = (demand, available, priority, critical, np.zeros_like(demand), 0.15)
+    plan = plan_station_day_beam(*args)
+    np.testing.assert_array_equal(plan, plan_station_day_beam(*args))
+    assert plan[2].sum() == 0
+    cost, replay = replay_station_day(demand, available, priority, critical, plan)
+    assert cost == 8.0
+    assert replay["overload_station_hours"] == 0
+
+
+def test_trip_intensity_uses_only_the_window_before_midnight():
+    from src.features import add_trip_intensity
+
+    target = pd.Timestamp("2026-07-10")
+    rows = pd.DataFrame({
+        "window_id": [2, 2], "feeder_id": ["F01", "F01"], "date": [target, target],
+        "block": [0, 1], "complaints_00": [4, 4], "trips_1d": [1, 1],
+    })
+    trips = pd.DataFrame({
+        "window_id": [2, 2, 2, 2, 1], "feeder_id": ["F01"] * 5,
+        "trip_dt": target - pd.to_timedelta([169, 168, 12, 0, 1], unit="h"),
+    })
+    result = add_trip_intensity(rows, trips)
+    midnight = np.exp(-168 / 96) + np.exp(-12 / 96)
+    np.testing.assert_allclose(result["trip_intensity_96h"], [midnight, midnight * np.exp(-6 / 96)])
+
+
+def test_download_order_matches_optional_sample(tmp_path):
+    from src.predict import _submission_order
+
+    rows = pd.DataFrame({"row_id": [90, 12, 37], "shed": [1, 0, 0]})
+    assert _submission_order(rows, tmp_path, "c")["row_id"].tolist() == [12, 37, 90]
+    pd.DataFrame({"row_id": [37, 90, 12], "shed": [0, 0, 0]}).to_csv(tmp_path / "sample_submission_c.csv", index=False)
+    result = _submission_order(rows, tmp_path, "c")
+    assert result["row_id"].tolist() == [37, 90, 12]
+    assert result["shed"].tolist() == [0, 1, 0]
+

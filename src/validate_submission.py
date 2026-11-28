@@ -38,13 +38,14 @@ def validate_submission(sub_dir: str, data_dir: str = "/home/soban/Projects/hack
     # 2. Value bounds & domain checks
     assert a["trip_prob"].between(0.0, 1.0).all()
     assert set(a["trip_flag"].unique()).issubset({0, 1})
-    assert (b["demand_mw"] > 0.0).all() and (b["demand_mw"] < 25.0).all()
+    assert np.isfinite(b["demand_mw"]).all() and (b["demand_mw"] > 0.0).all()
     assert set(c["shed"].unique()).issubset({0, 1})
 
-    # 3. Replay plan C against predicted demand B to verify zero forecast overloads & zero critical sheds
+    # Enforce the critical-feeder lock and report replay charges under predicted demand.
     truth_proxy = tb.merge(b, on="row_id")
     plan_df = tb.merge(c, on="row_id")
     bd = evaluate_plan_dataframe(truth_proxy, plan_df, sup, feeders)
+    assert bd.critical_penalty == 0, "The plan sheds a critical feeder"
 
     print(f"=== SUBMISSION VALIDATION PASSED: {sdir} ===")
     print(

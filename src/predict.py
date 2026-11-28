@@ -269,6 +269,19 @@ def _predict_task_a(df_a: pd.DataFrame, rt: dict) -> Tuple[np.ndarray, np.ndarra
     return probs, flags
 
 
+def _submission_order(frame: pd.DataFrame, input_dir: Path, task: str) -> pd.DataFrame:
+    sample = input_dir / f"sample_submission_{task}.csv"
+    if not sample.is_file():
+        return frame.sort_values("row_id").reset_index(drop=True)
+    order = pd.Index(pd.read_csv(sample, usecols=["row_id"])["row_id"])
+    indexed = frame.set_index("row_id")
+    if not indexed.index.is_unique or not order.is_unique:
+        raise ValueError(f"Task {task.upper()} row IDs must be unique")
+    if len(order) != len(frame) or not order.isin(indexed.index).all():
+        raise ValueError(f"Task {task.upper()} sample and prediction row IDs differ")
+    return indexed.loc[order].reset_index()
+
+
 def run_inference(
     input_dir: str | Path,
     model_dir: str | Path,
@@ -311,7 +324,7 @@ def run_inference(
     pred_b, sigma_b, trip_input = _predict_task_b(df_b, rt, include_trip_input=True)
 
     sub_b = pd.DataFrame({"row_id": tb_rows["row_id"].to_numpy(), "demand_mw": np.round(pred_b, 4)})
-    sub_b = sub_b.sort_values("row_id").reset_index(drop=True)
+    sub_b = _submission_order(sub_b, idir, "b")
 
     pred_b_full = tb_rows[["row_id", "window_id", "feeder_id", "date", "hour"]].copy()
     pred_b_full["pred_demand_mw"] = trip_input
@@ -334,7 +347,8 @@ def run_inference(
             "trip_prob": np.round(prob_a, 6),
             "trip_flag": flag_a.astype(int),
         }
-    ).sort_values("row_id").reset_index(drop=True)
+    )
+    sub_a = _submission_order(sub_a, idir, "a")
 
     plan_c = optimize_full_plan(
         pred_b_full[["row_id", "window_id", "feeder_id", "date", "hour", "demand_mw", "sigma_mw"]],
@@ -351,7 +365,7 @@ def run_inference(
     )
     sub_c = plan_c[["row_id", "shed"]].copy()
     sub_c["shed"] = sub_c["shed"].astype(int)
-    sub_c = sub_c.sort_values("row_id").reset_index(drop=True)
+    sub_c = _submission_order(sub_c, idir, "c")
 
     assert len(sub_a) == len(ta_rows) and not sub_a.isna().any().any()
     assert len(sub_b) == len(tb_rows) and not sub_b.isna().any().any()

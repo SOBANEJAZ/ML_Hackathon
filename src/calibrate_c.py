@@ -18,13 +18,8 @@ from src.optimize_c import (
 from src.simulator import replay_station_day
 
 
-def calibrate_task_c(data_dir: str, model_dir: str, n_val_days: int = 15) -> dict:
-    """Calibrate V2 Zero-Big-M Convex-Risk MILP + Incremental MC Polish on OOF Task B predictions.
-
-    Evaluates 75 realistic station-day cases matching the exact test/station_supply.csv deficit profile,
-    sweeping (sigma_scale, risk_mult, rho_corr) and checking robustness under forecast-weather correlation.
-    """
-    t0 = time.time()
+def validation_cases(data_dir: str, model_dir: str, n_val_days: int, day_offset: int = 0):
+    """Pair historical demand with a fixed sequence of supply profiles from the same station."""
     mdir = Path(model_dir)
     feeders, _ = load_static_tables(data_dir)
     oof_b = pd.read_pickle(mdir / "task_b_oof.pkl")
@@ -36,10 +31,10 @@ def calibrate_task_c(data_dir: str, model_dir: str, n_val_days: int = 15) -> dic
     test_sup = pd.read_csv(Path(data_dir) / "test" / "station_supply.csv")
     gs_cap = feeders.groupby("grid_station")["capacity_mw"].sum().to_dict()
     test_sup["cap_ratio"] = test_sup["available_mw"] / test_sup["grid_station"].map(gs_cap)
-    ratio_profiles = [
-        g.sort_values("hour")["cap_ratio"].to_numpy(dtype=np.float64)
-        for _, g in test_sup.groupby(["window_id", "grid_station"])
-    ]
+    ratio_profiles = {
+        gs: [g.sort_values("hour")["cap_ratio"].to_numpy() for _, g in station.groupby("window_id")]
+        for gs, station in test_sup.groupby("grid_station")
+    }
 
     oof_b = oof_b.merge(
         feeders[["feeder_id", "grid_station", "priority_weight", "critical", "capacity_mw"]],
@@ -55,7 +50,7 @@ def calibrate_task_c(data_dir: str, model_dir: str, n_val_days: int = 15) -> dic
         or (pd.Timestamp("2026-02-15") <= d <= pd.Timestamp("2026-06-28"))
     )
     step = max(1, len(all_dates) // n_val_days)
-    cand_dates = all_dates[::step][:n_val_days]
+    cand_dates = all_dates[day_offset::step][:n_val_days]
 
     rng = np.random.default_rng(42)
     cases = []
@@ -73,6 +68,10 @@ def calibrate_task_c(data_dir: str, model_dir: str, n_val_days: int = 15) -> dic
                 continue
 
             pred_fh = piv_p.to_numpy(dtype=np.float64)
+            dispatch_fh = pred_fh
+            if "dispatch_demand_mw" in g:
+                dispatch = g.pivot(index="feeder_id", columns="hour", values="dispatch_demand_mw")
+                dispatch_fh = dispatch.reindex_like(piv_p).fillna(piv_p).to_numpy(dtype=np.float64)
             sig_fh = piv_s.to_numpy(dtype=np.float64)
             z_com = rng.standard_normal((1, 24))
             z_ind = rng.standard_normal(pred_fh.shape)
@@ -89,13 +88,17 @@ def calibrate_task_c(data_dir: str, model_dir: str, n_val_days: int = 15) -> dic
                 .set_index("feeder_id")
                 .reindex(fids)
             )
-            prof = ratio_profiles[(d_idx * 5 + abs(hash(gs))) % len(ratio_profiles)]
+            profiles = ratio_profiles[gs]
+            prof = profiles[d_idx % len(profiles)]
             avail_h = prof * float(f_meta["capacity_mw"].sum())
 
             cases.append(
                 {
+                    "date": str(pd.Timestamp(dt).date()),
+                    "station": gs,
                     "true_fh": true_fh,
                     "pred_fh": pred_fh,
+                    "dispatch_fh": dispatch_fh,
                     "sig_fh": sig_fh,
                     "avail_h": avail_h,
                     "prio_f": f_meta["priority_weight"].to_numpy(dtype=np.float64),
@@ -103,6 +106,14 @@ def calibrate_task_c(data_dir: str, model_dir: str, n_val_days: int = 15) -> dic
                 }
             )
 
+    return cases, emp_rho
+
+
+def calibrate_task_c(data_dir: str, model_dir: str, n_val_days: int = 15) -> dict:
+    """Select the MILP and Monte Carlo settings on out-of-fold demand forecasts."""
+    t0 = time.time()
+    mdir = Path(model_dir)
+    cases, emp_rho = validation_cases(data_dir, model_dir, n_val_days)
     print(f"[Task C V2] Calibrating on {len(cases)} station-day cases (emp_rho={emp_rho:.3f})...", flush=True)
 
     noshed_cost = sum(

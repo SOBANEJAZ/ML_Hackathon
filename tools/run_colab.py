@@ -5,6 +5,7 @@ import fcntl
 import hashlib
 import io
 import json
+import math
 import os
 import shutil
 import subprocess
@@ -13,6 +14,51 @@ import time
 import uuid
 import zipfile
 from pathlib import Path
+from statistics import mean, median
+
+
+def verify_components(frozen, confirm, timing):
+    tasks = {"trip", "demand", "plan"}
+    months = confirm["months"]
+    if set(months) != set(frozen["confirmation_months"]) or set(frozen["choices"]) != tasks:
+        raise ValueError("Incomplete frozen component comparison")
+    for comparison in ("baseline", "selected"):
+        samples = timing[comparison]["seconds"]
+        if len(samples) != 5 or any(not math.isfinite(s) or s <= 0 for s in samples):
+            raise ValueError("Expected five complete inference timings per implementation")
+        if timing[comparison]["median_seconds"] != median(samples):
+            raise ValueError("Reported inference median differs from its five timings")
+    speed_passed = timing["selected"]["median_seconds"] <= timing["baseline"]["median_seconds"]
+    if speed_passed != confirm["speed_passed"]:
+        raise ValueError("Speed decision disagrees with the measured inference times")
+    accuracy = {}
+    for task, choice in frozen["choices"].items():
+        scores = []
+        for record in months.values():
+            result = record[task]
+            base, candidate = result["baseline"], result["candidate"]
+            if task == "trip":
+                auc, f1 = (candidate[k] / base[k] - 1 for k in ("auc", "f1"))
+                primary, extra = (auc + f1) / 2, (auc, f1)
+            elif task == "demand":
+                primary = 1 - candidate["rmse_mw"] / base["rmse_mw"]
+                extra = (primary,)
+            else:
+                primary = 1 - candidate["mean_cost"] / base["mean_cost"]
+                extra = (1 - candidate["by_supply"]["1.0"]["plan_cost"] /
+                         base["by_supply"]["1.0"]["plan_cost"],)
+            if not math.isclose(primary, result["candidate_gain"], abs_tol=1e-12):
+                raise ValueError(f"Reported {task} gain differs from the scores")
+            scores.append((primary, extra))
+        wins = all(g > 0 for g, _ in scores)
+        secondary = zip(*(extra for _, extra in scores))
+        accuracy[task] = choice if wins and all(mean(metric) >= 0 for metric in secondary) else "baseline"
+    deployed = accuracy if speed_passed else dict.fromkeys(tasks, "baseline")
+    if accuracy != confirm["accuracy_choices"] or deployed != confirm["deployed_choices"]:
+        raise ValueError("Deployed components disagree with the recorded comparisons")
+    if confirm["promoted"] != any(k != "baseline" for k in deployed.values()):
+        raise ValueError("Component promotion disagrees with the deployed choices")
+    return str(deployed)
 
 
 def verify_result(archive, bundle):
@@ -36,25 +82,16 @@ def verify_result(archive, bundle):
     confirm = read_json("confirmation.json")
     if sha(archive.read("frozen.json")) != confirm["frozen_sha256"]:
         raise ValueError("Confirmation does not match the frozen recipe")
+    scores = read_json("benchmark.json")
     if frozen.get("experiment") == "components":
-        if set(confirm["months"]) != set(frozen["confirmation_months"]):
-            raise ValueError("Missing a frozen confirmation month")
-        for task, key in confirm["deployed_choices"].items():
-            if key == "baseline":
-                continue
-            gains = [m[task]["candidate_gain"] for m in confirm["months"].values()]
-            if key != frozen["choices"][task] or not confirm["speed_passed"] or min(gains) <= 0:
-                raise ValueError(f"{task} deployment disagrees with the recorded comparisons")
-        if confirm["promoted"] != any(k != "baseline" for k in confirm["deployed_choices"].values()):
-            raise ValueError("Component promotion decision disagrees with the deployed choices")
-        decision = str(confirm["deployed_choices"])
+        timing = read_json("challenger-benchmark.json") if "challenger-benchmark.json" in archive.namelist() else scores
+        decision = verify_components(frozen, confirm, timing)
     else:
         gains = frozen["development_relative_gains"]
         eligible = len(gains) == 3 and sum(gains) > 0 and sum(g > 0 for g in gains) >= 2
         if confirm["promoted"] != (eligible and confirm["relative_gains"]["overall"] > 0):
             raise ValueError("Promotion decision disagrees with the recorded scores")
         decision = f"June combined gain {confirm['relative_gains']['overall']:+.2%}"
-    scores = read_json("benchmark.json")
     selected = scores["selected"]
     with zipfile.ZipFile(bundle) as source:
         baseline_sha = sha(source.read("artifacts/feeder24.npz"))
@@ -111,13 +148,15 @@ def run(bundle, result, wait_minutes, gpu):
             name = "codex-feeder24-" + uuid.uuid4().hex[:10]
             options = [gpu] if gpu else ["L4", "A100", "T4"]
             for accelerator in options:
+                print(f"Requesting a Colab {accelerator} for {name}.", flush=True)
                 attempt = subprocess.run([*cli, "new", "-s", name, "--gpu", accelerator],
                                          stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
                 print(attempt.stdout, end="", flush=True)
                 if attempt.returncode == 0:
                     break
                 if not any(message in attempt.stdout.lower() for message in
-                           ("allocation refused", "backend rejected accelerator", "not available")):
+                           ("allocation refused", "backend rejected accelerator", "not available",
+                            "service unavailable", "bad gateway", "gateway timeout", "read timed out")):
                     raise SystemExit(attempt.returncode)
             else:
                 raise SystemExit("Colab could not allocate any of the requested GPUs.")
@@ -150,5 +189,11 @@ if __name__ == "__main__":
     parser.add_argument("--result", type=Path, default=default_dir / "codex-feeder24-gpu-result.zip")
     parser.add_argument("--wait-minutes", type=float, default=60)
     parser.add_argument("--gpu", choices=("L4", "A100", "T4"))
+    parser.add_argument("--verify-only", action="store_true", help="Check an existing download locally.")
     args = parser.parse_args()
-    run(args.bundle, args.result, args.wait_minutes, args.gpu)
+    if args.verify_only:
+        with zipfile.ZipFile(args.result) as download:
+            if verify_result(download, args.bundle)["status"] != "complete":
+                raise SystemExit("Colab recorded an unsuccessful run. See run.log in the result ZIP.")
+    else:
+        run(args.bundle, args.result, args.wait_minutes, args.gpu)

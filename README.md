@@ -49,6 +49,8 @@ The launcher uses one new session. It tries L4, A100 and T4 when Colab reports a
 
 The search compares the published trip classifier and demand curves with CatBoost trees of depths 4, 6 and 8. It scores August and October 2025 and March 2026. Each fold fits on earlier dates and uses the preceding 28 days to select tree counts and trip thresholds. The two best demand blends and the baseline go through the station replay. Every candidate sees the same baseline-derived budget and the same observed feeder roster.
 
+Each historical forecast uses the same seven-day view as a fresh test window. At the start of that view, meter cleaning uses the first visible hour’s voltage, load and outage record. This keeps an outage on the preceding day from changing a feature.
+
 The optimizer freezes the configuration with the largest mean relative gain across the three tasks that also wins at least two development months. May calibrates the frozen configuration. One June comparison determines which model ships in the results. The optimizer records the selected artifact, all three prediction CSVs, GPU model, model sizes, and five paired CPU inference timings.
 
 To test the downloaded artifact on another window, extract the result and use its model path.

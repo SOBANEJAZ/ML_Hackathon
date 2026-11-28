@@ -40,6 +40,11 @@ class History:
     trips: np.ndarray
     audit: dict
 
+    def first_window_load(self, hour):
+        """Clean the first visible hour using only readings present in the window."""
+        valid = (self.load[hour] > 0) & (self.voltage[hour] > 8) & (self.outage[hour] == 0)
+        return np.where(valid, self.load[hour], np.nan)
+
     def clean_load(self):
         interrupted = self.outage > 0
         previous = np.zeros_like(interrupted)

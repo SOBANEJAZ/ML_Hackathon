@@ -66,6 +66,10 @@ def risk_features(data, catalog, base, curves, indices):
             start = max(0, hour - length)
             v, loading = voltage[start:hour], load[start:hour]
             if len(v):
+                if length == 168 and start > 0:
+                    loading, v = loading.copy(), v.copy()
+                    loading[0] = data.first_window_load(start) / capacities
+                    v[0] = data.voltage[start] - curves[:, 0] - curves[:, 1] * loading[0]
                 low = np.min(np.where(np.isfinite(v), v, np.inf), axis=0)
                 low[~np.isfinite(low)] = 0
                 med = np.nan_to_num(nanmedian(v, axis=0))

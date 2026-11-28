@@ -79,9 +79,14 @@ def recent_corrections(data, base, target_indices):
     ratio = np.clip(np.log(np.maximum(clean, 0.01) / base), -1.4, 1.0)
     corrections = np.zeros((len(target_indices), *base.shape[1:]))
     for out, d in enumerate(target_indices):
-        past = ratio[max(0, d - 7):d]
+        first = max(0, d - 7)
+        past = ratio[first:d]
         if not len(past):
             continue
+        if first:
+            past = past.copy()
+            boundary = data.first_window_load(24 * first)
+            past[0, 0] = np.clip(np.log(np.maximum(boundary, 0.01) / base[first, 0]), -1.4, 1.0)
         global_shift = np.nan_to_num(nanmedian(past, axis=(0, 1)))
         neighborhoods = np.stack([np.roll(past, h, axis=1) for h in (-2, -1, 0, 1, 2)])
         local_shift = nanmedian(neighborhoods, axis=(0, 1))

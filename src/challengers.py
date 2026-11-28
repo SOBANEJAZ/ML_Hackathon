@@ -24,8 +24,12 @@ def demand_features(data, catalog, indices):
               *(category == c for c in np.unique(category)), *(station == s for s in np.unique(station))]
     result = []
     for d in indices:
-        past = clean[max(0, d - 7):d]
+        first = max(0, d - 7)
+        past = clean[first:d]
         if len(past):
+            if first:
+                past = past.copy()
+                past[0, 0] = data.first_window_load(24 * first) / capacity
             history = [past[-1], nanmedian(past[-3:], axis=0), nanmedian(past, axis=0),
                        np.isfinite(past).sum(axis=0), nanmedian(past, axis=(0, 1))]
         else:
@@ -48,7 +52,12 @@ def trip_features(data, catalog, curves, baseline_features, indices):
         past = weather[max(0, d - 7):d]
         contrast = weather[d] - past.mean(0) if len(past) else np.zeros_like(weather[d])
         recent = residual[max(0, hour - 12):hour]
-        older = residual[max(0, hour - 168):max(0, hour - 12)]
+        first = max(0, hour - 168)
+        older = residual[first:max(0, hour - 12)]
+        if first:
+            older = older.copy()
+            boundary = data.first_window_load(first) / capacity
+            older[0] = data.voltage[first] - curves[:, 0] - curves[:, 1] * boundary
         delta = np.zeros(len(capacity))
         if len(recent) and len(older):
             delta = np.nan_to_num(nanmedian(recent, axis=0) - nanmedian(older, axis=0))

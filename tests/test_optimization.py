@@ -10,6 +10,7 @@ from unittest.mock import patch
 import numpy as np
 
 from src.challengers import demand_features, trip_features
+from src.demand import recent_corrections
 from src.evaluation import FRACTIONS, evaluate_plan, station_days
 from src.inputs import History
 from src.operation import predict
@@ -95,6 +96,25 @@ class OptimizationTests(unittest.TestCase):
         self.assertEqual(low["complete_station_hours"], 47)
         self.assertEqual(low["no_shed_cost"], high["no_shed_cost"])
         self.assertEqual(low["no_shed_breaker_hours"], high["no_shed_breaker_hours"])
+
+    def test_eighth_day_outage_is_outside_seven_day_snapshot(self):
+        cat = self.meta["catalog"]
+        n = len(cat["feeders"])
+        days = [date(2026, 4, 1) + timedelta(days=i) for i in range(9)]
+        shape = (9 * 24, n)
+        data = History(days, np.full((9 * 24, 5), 20.), np.full(shape, np.nan), np.full(shape, 10.8),
+                       np.zeros(shape), np.zeros(shape), {})
+        data.outage[23] = 1
+        data.load[24] = 2
+        base = np.ones((9, 24, n))
+        window = History(days[1:], data.weather[24:], data.load[24:], data.voltage[24:],
+                         data.outage[24:], data.trips[24:], {})
+        def views(history, curve, day):
+            old = risk_features(history, cat, curve, self.curves, [day])
+            return (old, recent_corrections(history, curve, [day]), demand_features(history, cat, [day]),
+                    trip_features(history, cat, self.curves, old, [day]))
+        for full, clipped in zip(views(data, base, 8), views(window, base[1:], 7)):
+            np.testing.assert_array_equal(full, clipped)
 
     def test_vectorized_beam_keeps_first_unique_state_in_original_order(self):
         rng = np.random.default_rng(221)

@@ -1,9 +1,11 @@
 """Read the organizers' exports on a common Pakistan-time hourly grid."""
 
 import csv
+import math
 from collections import defaultdict
 from dataclasses import dataclass
 from datetime import date, datetime, timedelta
+from functools import lru_cache
 from pathlib import Path
 
 import numpy as np
@@ -11,6 +13,7 @@ import numpy as np
 
 WEATHER = ("temp_c", "humidity", "wind_kmh", "rain_mm", "cloud_pct")
 WEATHER_DEFAULT = (25.0, 55.0, 10.0, 0.0, 25.0)
+TRIP_CAUSES = ("overload", "equipment", "weather", "other")
 
 
 def rows(folder, name):
@@ -39,6 +42,7 @@ class History:
     outage: np.ndarray
     trips: np.ndarray
     audit: dict
+    trip_causes: np.ndarray | None = None
 
     def first_window_load(self, hour):
         """Clean the first visible hour using only readings present in the window."""
@@ -56,7 +60,7 @@ class History:
 def number(value):
     try:
         x = float(value)
-        return x if np.isfinite(x) else np.nan
+        return x if math.isfinite(x) else np.nan
     except (TypeError, ValueError):
         return np.nan
 
@@ -85,9 +89,13 @@ def history(catalog, first, last, files, cutoff=None):
     voltage = np.full_like(load, np.nan)
     duplicates = defaultdict(list)
     counts = {"meter_rows": 0, "duplicate_rows": 0, "converted_kw": 0}
+    @lru_cache(maxsize=4096)
+    def meter_hour(raw):
+        stamp = datetime.fromisoformat(raw)
+        return (stamp.date() - first).days * 24 + stamp.hour + 5
+
     for row in files["meter_readings"]:
-        stamp = datetime.fromisoformat(row["ts"])
-        h = (stamp.date() - first).days * 24 + stamp.hour + 5
+        h = meter_hour(row["ts"])
         if not 0 <= h < history_hours:
             continue
         f = index[row["feeder_id"]]
@@ -96,7 +104,7 @@ def history(catalog, first, last, files, cutoff=None):
         if value > 3 * capacities[f]:
             value /= 1000
             counts["converted_kw"] += 1
-        if np.isfinite(load[h, f]):
+        if math.isfinite(load[h, f]):
             counts["duplicate_rows"] += 1
             if (h, f) not in duplicates:
                 duplicates[h, f].append((load[h, f], voltage[h, f]))
@@ -108,9 +116,15 @@ def history(catalog, first, last, files, cutoff=None):
 
     intervals = [[] for _ in range(n)]
     trips = np.zeros((hours, n), dtype=np.int16)
+    trip_causes = np.zeros((hours, n, len(TRIP_CAUSES)), dtype=np.uint8)
+    cause_index = {name: i for i, name in enumerate(TRIP_CAUSES)}
+    @lru_cache(maxsize=512)
+    def day_minutes(raw):
+        day = datetime.strptime(raw, "%d/%m/%Y").date()
+        return 1440 * (day - first).days
+
     for row in files["shedding_log"]:
-        day = datetime.strptime(row["date"], "%d/%m/%Y").date()
-        base = 1440 * (day - first).days
+        base = day_minutes(row["date"])
         sh, sm = map(int, row["start_time"].split(":"))
         eh, em = map(int, row["end_time"].split(":"))
         begin, end = base + 60 * sh + sm, base + 60 * eh + em
@@ -123,6 +137,8 @@ def history(catalog, first, last, files, cutoff=None):
         f = index[row["feeder_id"]]
         if 0 <= begin < 60 * history_hours and (f, begin) not in seen_starts:
             trips[begin // 60, f] += 1
+            cause = cause_index.get((row.get("cause") or "").strip().lower(), len(TRIP_CAUSES) - 1)
+            trip_causes[begin // 60, f, cause] = 1
             seen_starts.add((f, begin))
         if row["restored_time"]:
             end = int((datetime.fromisoformat(row["restored_time"]) - origin).total_seconds() // 60)

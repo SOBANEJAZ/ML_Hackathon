@@ -174,7 +174,7 @@ class Fold:
                          for k, v in self.plans.items()]}
 
 
-def build_fold(data, catalog, labels, demand_x, month, trip_depths, demand_depths, device):
+def reference_fold(data, catalog, labels, month):
     fit_end, cal, test = month_split(data.days, month)
     selected, history = np.r_[cal, test], range(test[-1] + 1)
     fit_ix = np.arange(7, fit_end)
@@ -199,13 +199,19 @@ def build_fold(data, catalog, labels, demand_x, month, trip_depths, demand_depth
     fold.costs["trip", 0] = seconds
     fold.sizes["trip", 0] = len(zlib.compress(json.dumps(risk).encode()))
     fold.costs["demand", 0] = fold.sizes["demand", 0] = 0
+    cut = choose_cut(prob[:len(cal)], labels[cal])
+    fold.thresholds[0] = cut
+    fold.trip[0] = trip_scores(prob[len(cal):], labels[test], cut)
+    return fold, base, curves, features, prob
 
-    def score_trip(depth, p):
-        cut = choose_cut(p[:len(cal)], labels[cal])
-        fold.thresholds[depth] = cut
-        fold.trip[depth] = trip_scores(p[len(cal):], labels[test], cut)
 
-    score_trip(0, prob)
+def build_fold(data, catalog, labels, demand_x, month, trip_depths, demand_depths, device):
+    fold, base, curves, features, _ = reference_fold(data, catalog, labels, month)
+    fit_end, cal, test = month_split(data.days, month)
+    selected, history = np.r_[cal, test], range(test[-1] + 1)
+    fit_ix = np.arange(7, fit_end)
+    capacity = fold.capacity
+    clean = data.clean_load().reshape(len(data.days), 24, -1)
     if trip_depths:
         trip_x = trip_features(data, catalog, curves, features, history)
     for task, depths in (("trip", trip_depths), ("demand", demand_depths)):
@@ -221,7 +227,10 @@ def build_fold(data, catalog, labels, demand_x, month, trip_depths, demand_depth
             fold.costs[task, depth] = seconds
             fold.sizes[task, depth] = forest_bytes(forest)
             if task == "trip":
-                score_trip(depth, logistic(predicted))
+                p = logistic(predicted)
+                cut = choose_cut(p[:len(cal)], labels[cal])
+                fold.thresholds[depth] = cut
+                fold.trip[depth] = trip_scores(p[len(cal):], labels[test], cut)
             else:
                 fold.ratios[depth] = predicted
             print(f"{month} {task} depth {depth}, {model.tree_count_} trees on {device}.", flush=True)

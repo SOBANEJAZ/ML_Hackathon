@@ -35,11 +35,25 @@ def verify_result(archive, bundle):
     frozen = read_json("frozen.json")
     confirm = read_json("confirmation.json")
     if sha(archive.read("frozen.json")) != confirm["frozen_sha256"]:
-        raise ValueError("June result does not match the frozen recipe")
-    gains = frozen["development_relative_gains"]
-    eligible = len(gains) == 3 and sum(gains) > 0 and sum(g > 0 for g in gains) >= 2
-    if confirm["promoted"] != (eligible and confirm["relative_gains"]["overall"] > 0):
-        raise ValueError("Promotion decision disagrees with the recorded scores")
+        raise ValueError("Confirmation does not match the frozen recipe")
+    if frozen.get("experiment") == "components":
+        if set(confirm["months"]) != set(frozen["confirmation_months"]):
+            raise ValueError("Missing a frozen confirmation month")
+        for task, key in confirm["deployed_choices"].items():
+            if key == "baseline":
+                continue
+            gains = [m[task]["candidate_gain"] for m in confirm["months"].values()]
+            if key != frozen["choices"][task] or not confirm["speed_passed"] or min(gains) <= 0:
+                raise ValueError(f"{task} deployment disagrees with the recorded comparisons")
+        if confirm["promoted"] != any(k != "baseline" for k in confirm["deployed_choices"].values()):
+            raise ValueError("Component promotion decision disagrees with the deployed choices")
+        decision = str(confirm["deployed_choices"])
+    else:
+        gains = frozen["development_relative_gains"]
+        eligible = len(gains) == 3 and sum(gains) > 0 and sum(g > 0 for g in gains) >= 2
+        if confirm["promoted"] != (eligible and confirm["relative_gains"]["overall"] > 0):
+            raise ValueError("Promotion decision disagrees with the recorded scores")
+        decision = f"June combined gain {confirm['relative_gains']['overall']:+.2%}"
     scores = read_json("benchmark.json")
     selected = scores["selected"]
     with zipfile.ZipFile(bundle) as source:
@@ -61,7 +75,7 @@ def verify_result(archive, bundle):
         raise ValueError("CPU benchmark is incomplete")
     for name in ("development.json", "MODEL_CARD.md", "submissions/station_report.txt"):
         archive.getinfo(name)
-    print(f"Verified {hardware['nvidia_smi']}. June combined gain {confirm['relative_gains']['overall']:+.2%}. "
+    print(f"Verified {hardware['nvidia_smi']}. {decision}. "
           f"Promoted {confirm['promoted']}.", flush=True)
     return status
 

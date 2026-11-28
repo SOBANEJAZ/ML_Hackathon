@@ -12,7 +12,7 @@ import numpy as np
 from .challengers import blend_demand, demand_features, trip_features
 from .demand import base_forecast, corrected, recent_corrections
 from .inputs import feeder_values, test_windows
-from .planner import plan_station, replay, station_spec
+from .planner import refined_plan, replay, station_spec
 from .portable import raw_predict
 from .risk import logistic, predict_risk, risk_features
 from .training import load_model
@@ -52,11 +52,13 @@ def supply_by_station(entries):
 
 
 def station_report(station, day, window, names, demand, budget, shed, risk, cutoff,
-                   critical, weight):
-    _, _, served = replay(demand, budget, critical, weight, shed)
+                   critical, weight, planning_demand=None):
+    _, _, served = replay(demand if planning_demand is None else planning_demand, budget, critical, weight, shed)
     lines = [f"{station} | {day} PKT | window {window}", "",
              "Hourly demand (MW). Online includes pickup after scheduled outages.",
              "Hour " + "".join(f"{f:>6}" for f in names) + "   Total  Supply  Online  Shed feeders"]
+    if planning_demand is not None:
+        lines.insert(3, "Online draw uses the station planner's separately validated demand forecast.")
     for h in range(24):
         off = ", ".join(names[i] for i in np.flatnonzero(shed[h])) or "-"
         lines.append(f"{h:02d}   " + "".join(f"{x:6.2f}" for x in demand[h]) +
@@ -116,15 +118,22 @@ def predict(folder, model, out, station=None, date=None, window=None):
         base = base_forecast(data, catalog, coeff)
         shift = recent_corrections(data, base, [last])[0]
         demand = corrected(base[last], shift, meta["strength"])
+        planning_demand = demand
         features = risk_features(data, catalog, base, curves, [last])
-        if "trip" in forests:
-            risk_x = trip_features(data, catalog, curves, features, [last])
-            risk = logistic(raw_predict(forests["trip"], risk_x))[0]
+        components = recipe.get("components")
+        if components:
+            from .refinements import component_forecasts
+            risk, demand = component_forecasts(data, catalog, base, curves, features, demand, meta)
         else:
-            risk = predict_risk(meta["risk"], features)[0]
-        if "demand" in forests:
-            ratios = raw_predict(forests["demand"], demand_features(data, catalog, [last]))[0]
-            demand = blend_demand(demand, ratios, feeder_values(catalog, "capacity_mw"), recipe["blend"])
+            if "trip" in forests:
+                risk_x = trip_features(data, catalog, curves, features, [last])
+                risk = logistic(raw_predict(forests["trip"], risk_x))[0]
+            else:
+                risk = predict_risk(meta["risk"], features)[0]
+            if "demand" in forests:
+                ratios = raw_predict(forests["demand"], demand_features(data, catalog, [last]))[0]
+                demand = blend_demand(demand, ratios, feeder_values(catalog, "capacity_mw"), recipe["blend"])
+            planning_demand = demand
         schedule = np.zeros_like(demand, dtype=np.int8)
         for st in sorted({stations[index[name]] for name in active}):
             members, critical, weight, spread, common, margin = station_spec(catalog, errors, st, target)
@@ -134,13 +143,14 @@ def predict(folder, model, out, station=None, date=None, window=None):
                 raise ValueError(f"Window {key} requires 24 hourly supply values for {st}")
             if recipe.get("margin") is not None:
                 margin = recipe["margin"]
-            chosen = plan_station(demand[:, members], budget[st], critical, weight, spread, common,
-                                  margin, width=recipe.get("width", 36))
+            chosen = refined_plan(planning_demand[:, members], budget[st], critical, weight, spread, common,
+                                  margin, width=recipe.get("width", 36), sweeps=recipe.get("sweeps", 0))
             schedule[:, members] = chosen
             if (report is None and (station is None or station == st)
                     and (date is None or str(target) == date) and (window is None or window == key)):
                 report = station_report(st, target, key, names[members], demand[:, members], budget[st],
-                                        chosen, risk[:, members], meta["threshold"], critical, weight)
+                                        chosen, risk[:, members], meta["threshold"], critical, weight,
+                                        planning_demand[:, members] if planning_demand is not demand else None)
         for row in a:
             p = round(float(risk[int(row["block"]), index[row["feeder_id"]]]), 8)
             predictions["a"].append((row["_order"], row["row_id"], f"{p:.8f}", int(p >= meta["threshold"])))

@@ -5,7 +5,7 @@ from dataclasses import dataclass
 import numpy as np
 
 from .inputs import feeder_values
-from .planner import plan_station, replay
+from .planner import refined_plan, replay
 from .risk import classification_scores
 
 
@@ -42,7 +42,7 @@ def station_days(catalog, days, truth, reference):
     return result
 
 
-def evaluate_plan(cases, forecast, errors, width=36, margin=None):
+def evaluate_plan(cases, forecast, errors, width=36, margin=None, sweeps=0):
     total_cost, no_shed_cost = 0.0, 0.0
     measured, breakers, no_shed_breakers, excess, long = 0, 0, 0, 0, 0
     spread = np.asarray(errors["independent"])
@@ -51,9 +51,9 @@ def evaluate_plan(cases, forecast, errors, width=36, margin=None):
         if not np.any(valid):
             continue
         m = case.members
-        chosen = plan_station(forecast[case.day_index][:, m], case.supply, case.critical, case.weight,
+        chosen = refined_plan(forecast[case.day_index][:, m], case.supply, case.critical, case.weight,
                               spread[m], errors["common"][case.station],
-                              errors["margin"][case.station] if margin is None else margin, width=width)
+                              errors["margin"][case.station] if margin is None else margin, width, sweeps)
         if np.any(chosen[:, case.critical.astype(bool)]):
             raise ValueError("Planner attempted to shed a critical feeder")
         cost, opened, _ = replay(case.truth, case.supply, case.critical, case.weight, chosen)

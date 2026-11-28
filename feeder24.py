@@ -28,6 +28,12 @@ def main():
     o.add_argument("--device", choices=("GPU", "CPU"), default="GPU")
     o.add_argument("--baseline-model", type=Path, default=root / "artifacts/feeder24.npz")
     o.add_argument("--reference-cli", type=Path, help="Published CLI for CPU timing.")
+    r = commands.add_parser("refine", help="Validate trip, demand and schedule changes independently.")
+    r.add_argument("--data", type=Path, required=True)
+    r.add_argument("--out", type=Path, required=True)
+    r.add_argument("--device", choices=("GPU", "CPU"), default="GPU")
+    r.add_argument("--baseline-model", type=Path, default=root / "artifacts/feeder24.npz")
+    r.add_argument("--reference-cli", type=Path, default=root / "reference/feeder24.py")
     args = parser.parse_args()
     try:
         if args.command == "train":
@@ -37,6 +43,11 @@ def main():
             ref = root / "reference/feeder24.py"
             optimize(args.data, args.out, args.baseline_model, args.device,
                      args.reference_cli or (ref if ref.is_file() else None))
+        elif args.command == "refine":
+            from src.selection import refine
+            if not args.reference_cli.is_file():
+                raise ValueError("Provide the incumbent feeder24.py using --reference-cli for the paired speed test")
+            refine(args.data, args.out, args.baseline_model, args.device, args.reference_cli)
         else:
             predict(args.test, args.model, args.out, args.station, args.date, args.window)
     except (OSError, ValueError, KeyError) as error:

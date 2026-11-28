@@ -44,20 +44,32 @@ def subsets(critical):
 
 
 def beam_indices(rank, counts, streak, masks, width):
-    order = np.argsort(rank, axis=None)
-    limit = min(len(order), width * 3)
+    flat = rank.ravel()
+    limit = min(len(flat), width * 3)
+    order = None
     while True:
-        parents, actions = np.divmod(order[:limit], len(masks))
+        if order is None and limit * 3 < len(flat):
+            candidates = np.argpartition(flat, limit)[:limit + 1]
+            shortlist = candidates[np.argsort(flat[candidates])]
+            if np.all(np.diff(flat[shortlist]) > 0):
+                best_indices = shortlist[:limit]
+            else:
+                order = np.argsort(flat)
+        elif order is None:
+            order = np.argsort(flat)
+        if order is not None:
+            best_indices = order[:limit]
+        parents, actions = np.divmod(best_indices, len(masks))
         proposed = masks[actions]
         daily = counts[parents] + proposed
         consecutive = np.minimum(streak[parents] + 1, 3) * proposed
         states = np.ascontiguousarray(daily.astype(np.uint32) * 4 + consecutive.astype(np.uint32))
         keys = states.view(np.dtype((np.void, states.strides[0]))).ravel()
         _, first = np.unique(keys, return_index=True)
-        if len(first) >= width or limit == len(order):
+        if len(first) >= width or limit == len(flat):
             best = np.sort(first)[:width]
             return parents[best], actions[best]
-        limit = min(len(order), limit * 2)
+        limit = min(len(flat), limit * 2)
 
 
 def plan_station(demand, supply, critical, weight, spread, common, margin, width=36):
@@ -95,6 +107,62 @@ def plan_station(demand, supply, critical, weight, spread, common, margin, width
         paths = np.column_stack((paths[parents], actions))
         total = cost[parents, actions]
     raise ValueError("Station day has no hours")
+
+
+def feeder_pass(demand, supply, weight, spread, common, margin, schedule, order):
+    """Optimize one feeder's entire day with the other instructions held fixed."""
+    counts = np.arange(7)[:, None]
+    lengths = np.arange(4)
+    next_counts, next_lengths = np.minimum(counts + 1, 6), np.minimum(lengths + 1, 3)
+    penalty = 15 * ((counts == 6).astype(float) + (lengths >= 2))
+    value = demand * weight
+    for feeder in order:
+        streak = np.zeros_like(schedule)
+        for h in range(1, len(schedule)):
+            streak[h] = np.minimum(streak[h - 1] + 1, 3) * schedule[h - 1]
+        draw = demand * (1 + .12 * streak) * (1 - schedule)
+        draw[:, feeder] = 0
+        other_draw = draw.sum(1)[:, None]
+        other_variance = ((draw * spread) ** 2).sum(1)[:, None]
+        own = demand[:, feeder:feeder + 1] * (1 + .12 * lengths)
+        served = np.column_stack([other_draw + own, other_draw])
+        independent = np.column_stack([other_variance + (own * spread[feeder]) ** 2, other_variance])
+        sd = np.sqrt(independent + (served * common) ** 2)
+        z = ((1 + margin) * served - supply[:, None]) / np.maximum(.01, sd)
+        breaker = 1 / (1 + np.exp(-np.clip(1.7 * z, -35, 35)))
+        shed_value = (value * schedule).sum(1) - value[:, feeder] * schedule[:, feeder]
+        lost = np.broadcast_to(shed_value[:, None], served.shape).copy()
+        lost[:, -1] += value[:, feeder]
+        cost = lost + breaker * (value.sum(1)[:, None] - lost)
+        future = np.zeros((7, 4))
+        choices = np.empty((len(schedule), 7, 4), dtype=bool)
+        for h in reversed(range(len(schedule))):
+            on = cost[h, :4] + future[:, :1]
+            off = cost[h, 4] + penalty + future[next_counts, next_lengths]
+            choices[h] = off < on
+            future = np.minimum(on, off)
+        count, consecutive = 0, 0
+        for h in range(len(schedule)):
+            off = int(choices[h, count, consecutive])
+            schedule[h, feeder] = off
+            count = min(6, count + off)
+            consecutive = min(3, consecutive + 1) * off
+    return schedule
+
+
+def refined_plan(demand, supply, critical, weight, spread, common, margin, width=36, sweeps=0):
+    schedule = plan_station(demand, supply, critical, weight, spread, common, margin, width)
+    if not sweeps:
+        return schedule
+    eligible = np.flatnonzero(~np.asarray(critical, dtype=bool))
+    order = eligible[np.argsort(-(demand.mean(0) * weight)[eligible])]
+    for i in range(sweeps):
+        before = schedule.copy()
+        feeder_pass(demand, supply, weight, spread, common, margin, schedule,
+                    order if i % 2 == 0 else order[::-1])
+        if np.array_equal(before, schedule):
+            break
+    return schedule
 
 
 def replay(demand, supply, critical, weight, instruction):

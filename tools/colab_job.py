@@ -39,7 +39,8 @@ def run_job():
             execute("nvidia-smi", "--query-gpu=name,memory.total,driver_version", "--format=csv")
             execute(sys.executable, "-m", "pip", "install", "--disable-pip-version-check", "catboost>=1.2.8,<2")
             execute(sys.executable, "-m", "unittest", "discover", "-s", "tests")
-            execute(sys.executable, "-u", "feeder24.py", "optimize", "--data", "data",
+            command = {"joint": "optimize", "components": "refine"}[manifest.get("experiment", "joint")]
+            execute(sys.executable, "-u", "feeder24.py", command, "--data", "data",
                     "--out", "result", "--device", "GPU")
             status["status"] = "complete"
         except Exception:

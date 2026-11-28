@@ -1,0 +1,35 @@
+{
+  "recipe": {
+    "trip_depth": 0,
+    "demand_depth": 8,
+    "blend": 0.5,
+    "width": 72,
+    "margin": 0.005
+  },
+  "development_months": [
+    "2025-08",
+    "2025-10",
+    "2026-03"
+  ],
+  "demand_finalists": [
+    [
+      0,
+      0.0
+    ],
+    [
+      8,
+      0.25
+    ],
+    [
+      8,
+      0.5
+    ]
+  ],
+  "development_relative_gains": [
+    0.016439368979669206,
+    0.05843109010726074,
+    0.02054050128174334
+  ],
+  "mean_relative_gain": 0.03180365345622443,
+  "experiment_id": "0ea7f5f2739d1e95d353a99d8bf25a0cb9c20abbefd54627e3580d907c35a406"
+}

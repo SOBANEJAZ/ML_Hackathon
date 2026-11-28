@@ -1,6 +1,26 @@
 # FEEDER-24 model card
 
-The published artifact forecasts one day for each feeder using the organizers’ data. Inference runs on CPU.
+The deployed model uses the published trip classifier and demand curves with the faster NumPy planner. It produces the published predictions for all 15 public windows.
+
+## Colab GPU result
+
+On 28 November 2026, the signed-in Colab CLI allocated an NVIDIA L4. CatBoost 1.2.10 fitted 18 trip and demand models across three development months and one demand model for June confirmation. The frozen configuration kept the original trip classifier, averaged the baseline and depth-8 CatBoost demand forecasts, and searched 72 schedules per station with a 0.5% margin. [Training log](artifacts/optimization/run.log) · [Frozen configuration](artifacts/optimization/frozen.json)
+
+| June confirmation | Baseline | Frozen candidate |
+| --- | ---: | ---: |
+| Trip ROC-AUC / F1 | 0.8087 / 0.4143 | 0.8087 / 0.4143 |
+| Feeder demand RMSE | 0.45754 MW | 0.45696 MW |
+| Station demand RMSE | 1.23054 MW | 1.26148 MW |
+| Simulated shedding cost | 4,142.48 | 4,513.63 |
+| Simulated breaker hours | 13 | 15 |
+
+The candidate gained 3.18% on average across the three development months. In June it reduced feeder demand RMSE by 0.13%, while simulated shedding cost rose by 8.96%. The equal-weight score fell by 2.94%, so the deployment kept the baseline weights and scheduling settings. The replay used identical synthetic supply budgets and scored the 600 of 3,600 station-hours with complete observations. The original June baseline aggregates were already known. [Development scores](artifacts/optimization/development.json) · [June confirmation](artifacts/optimization/confirmation.json)
+
+Five paired CPU inference runs on the Colab host reduced median elapsed time from 2.76 s to 2.33 s with the faster planner. The model was 189,235 bytes in both runs. All three CSVs and the predictions ZIP matched byte for byte. [Benchmark and hashes](artifacts/optimization/benchmark.json)
+
+## Original baseline validation
+
+These figures come from the first published evaluation. The Colab comparison above refitted the baseline with the same seven-day input boundary as deployment.
 
 | June 2026 validation | Result |
 | --- | ---: |
@@ -19,7 +39,7 @@ The published artifact forecasts one day for each feeder using the organizers’
 
 **Runtime.** The saved model occupies 189,235 bytes. Local CPU training, calibration, replay and refit took about 23 seconds. Forecasting all 15 test windows and writing the report, CSVs and ZIP took 2–5 seconds across local runs. The [validation record](artifacts/validation.json) gives the per-task scores and station error estimates.
 
-## Optimization branch
+## Optimization method
 
 The updated planner deduplicates candidate schedules with NumPy. Five alternating end-to-end CPU runs per version on the 15 public windows reduced median elapsed time from 5.66 s to 4.77 s. Each version used the same 189,235-byte artifact and produced the same predictions ZIP in every run. The timings include startup, CSV loading, forecasting, scheduling and writing the outputs. [Paired timings and file hashes](artifacts/planner_cpu.json)
 

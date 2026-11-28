@@ -38,6 +38,8 @@ Model choices, the classification cutoff and the scheduling replay are documente
 
 ## Run the GPU comparison
 
+The completed NVIDIA L4 run kept the published model. The frozen candidate improved feeder demand RMSE by 0.13% in June and increased simulated shedding cost by 8.96%. The faster CPU planner ships on this branch. [Scores and decision](MODEL_CARD.md#colab-gpu-result)
+
 From this branch, build the input bundle and launch the experiment with your signed-in Google Colab CLI.
 
 ```sh

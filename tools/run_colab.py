@@ -117,7 +117,7 @@ def verify_result(archive, bundle):
     return status
 
 
-def run(bundle, result, wait_minutes, gpu):
+def run(bundle, result, wait_minutes, gpu, high_mem=False):
     result.parent.mkdir(parents=True, exist_ok=True)
     with result.with_suffix(".lock").open("a") as lock:
         try:
@@ -149,7 +149,10 @@ def run(bundle, result, wait_minutes, gpu):
             options = [gpu] if gpu else ["L4", "A100", "T4"]
             for accelerator in options:
                 print(f"Requesting a Colab {accelerator} for {name}.", flush=True)
-                attempt = subprocess.run([*cli, "new", "-s", name, "--gpu", accelerator],
+                request = [*cli, "new", "-s", name, "--gpu", accelerator]
+                if high_mem:
+                    request.append("--high-mem")
+                attempt = subprocess.run(request,
                                          stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
                 print(attempt.stdout, end="", flush=True)
                 if attempt.returncode == 0:
@@ -188,7 +191,8 @@ if __name__ == "__main__":
     parser.add_argument("--bundle", type=Path, default=default_dir / "codex-feeder24-gpu-input.zip")
     parser.add_argument("--result", type=Path, default=default_dir / "codex-feeder24-gpu-result.zip")
     parser.add_argument("--wait-minutes", type=float, default=60)
-    parser.add_argument("--gpu", choices=("L4", "A100", "T4"))
+    parser.add_argument("--gpu", choices=("L4", "A100", "T4", "G4", "H100"))
+    parser.add_argument("--high-mem", action="store_true", help="Request a Colab high-RAM runtime.")
     parser.add_argument("--verify-only", action="store_true", help="Check an existing download locally.")
     args = parser.parse_args()
     if args.verify_only:
@@ -196,4 +200,4 @@ if __name__ == "__main__":
             if verify_result(download, args.bundle)["status"] != "complete":
                 raise SystemExit("Colab recorded an unsuccessful run. See run.log in the result ZIP.")
     else:
-        run(args.bundle, args.result, args.wait_minutes, args.gpu)
+        run(args.bundle, args.result, args.wait_minutes, args.gpu, args.high_mem)

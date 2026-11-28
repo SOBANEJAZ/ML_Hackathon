@@ -1,20 +1,27 @@
-# ML_Hackathon
+# FEEDER-24 control room
 
-Workspace for the COMSATS Technoverse Machine Learning Hackathon.
+Forecast hourly demand, estimate trip risk for each six-hour block, and plan feeder outages across a station's target day. This branch includes the trained models, static lookup tables, and prediction CSVs.
 
-## Repository Layout
+## Run the demo
 
-- `src/`: Modular Python code for data loading, feature engineering, training, evaluation, and inference.
-- `configs/`: Experiment configuration files.
-- `notebooks/`: Exploration and Google Colab runner notebooks.
-- `data/`: Local datasets (gitignored; store full datasets on Google Drive for Colab).
-- `models/`: Saved model checkpoints and weights (gitignored).
-- `logs/`: Experiment metrics, cross-validation summaries, and run logs.
-- `submissions/`: Generated prediction files (large prediction files gitignored).
+Use Python 3.12. From the repository root, install the dependencies and start the local server.
 
-## Workflow
+```bash
+python -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+python -m uvicorn mvp.app:app --host 127.0.0.1 --port 8000
+```
 
-1. Edit and test code locally in `src/`.
-2. Commit and push changes to `ML_Hackathon`.
-3. Execute training on Google Colab GPU runtimes via `google-colab-cli` (or the Colab notebook runner).
-4. Record cross-validation scores and errors in `logs/` after every run.
+Open `http://127.0.0.1:8000` and select a folder in the organizer's `data/test` format. Run inference, choose a target day and station, and download the three CSVs. Inference runs locally on CPU. The same pipeline also runs from the command line.
+
+```bash
+python -m src.predict --input-dir /path/to/data/test --output-dir outputs/demo
+python -m src.validate_submission outputs/demo --data-dir /path/to/data
+```
+
+The validator uses the organizer's sample files to check schemas and row order. Its scheduling replay uses predicted demand. The organizer scores the plan against hidden demand.
+
+## Results
+
+The final prediction set contains one CSV per task. Earlier submissions remain available for comparison. [Final CSVs](submissions/sub3_final) · [Model card](MODEL_CARD.md) · [Experiment log](logs/experiments.csv)

@@ -487,7 +487,7 @@
         </div>
         <div>
           <div class="brand-title">FEEDER-24 // LDC CONTROL ROOM</div>
-          <div class="brand-sub">Lahore Distribution Company · Next-Day Demand Forecast, Trip Risk &amp; Stochastic MILP Shedding</div>
+          <div class="brand-sub">Lahore Distribution Company · Next-day demand, trip risk and shedding plans</div>
         </div>
       </div>
       <div class="status-pills">
@@ -527,7 +527,7 @@
           <input class="hidden-input" type="file" id="zipUpload" accept=".zip,.csv" multiple />
           <button class="btn btn-secondary" id="pickFolderBtn" type="button">SELECT FOLDER</button>
           <button class="btn btn-secondary" id="pickZipBtn" type="button">UPLOAD ZIP / CSVs</button>
-          <span style="font-size:0.76rem;color:var(--text-muted);" id="uploadStatus">No retraining; pure live model inference</span>
+          <span style="font-size:0.76rem;color:var(--text-muted);" id="uploadStatus" role="status">Ready for input</span>
         </div>
       </div>
     </section>
@@ -672,7 +672,8 @@
       $("pickFolderBtn").disabled = isLoading;
       $("pickZipBtn").disabled = isLoading;
       $("pathSpinner").style.display = isLoading ? "inline-block" : "none";
-      if (isLoading) $("uploadStatus").textContent = "Running live models + MILP optimizer...";
+      if (isLoading) $("uploadStatus").textContent = "Forecasting demand and trip risk, then scheduling outages…";
+      else if ($("errorBanner").style.display === "block") $("uploadStatus").textContent = "Ready for input";
     }
 
     function applyRunResult(data) {

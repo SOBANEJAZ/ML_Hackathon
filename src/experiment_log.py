@@ -22,6 +22,9 @@ def log_experiment(
 
     b_ens = mb.get("super_ensemble") or mb.get("ensemble") or {}
     a_ens = ma.get("super_ensemble") or ma.get("ensemble") or {}
+    demand_blend = mdir / "demand_blend.json"
+    if demand_blend.is_file():
+        b_ens = json.loads(demand_blend.read_text())["validation"]["by_category_and_day"]
 
     row = {
         "timestamp": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
@@ -35,7 +38,7 @@ def log_experiment(
         "a_thr": round(ma.get("threshold", {}).get("median_threshold", 0.0), 4),
         "a_juloct_auc": round(a_ens.get("jul_oct_2025", {}).get("auc", 0.0), 5),
         "c_best_cost": round(mc.get("best_val_cost", 0.0), 1),
-        "c_oracle_cost": round(mc.get("oracle_val_cost", 0.0), 1),
+        "c_oracle_cost": round(mc["oracle_val_cost"], 1) if "oracle_val_cost" in mc else "",
         "c_noshed_cost": round(mc.get("noshed_val_cost", 0.0), 1),
         "notes": notes,
     }

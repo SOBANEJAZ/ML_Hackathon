@@ -1,5 +1,0 @@
-method,rows,rmse_mw
-upgraded_agy,21519,0.2712187562131685
-upgraded_codex,21519,0.2919095378645612
-two_model_mean,21519,0.2725884843106184
-two_model_mean_plus_analog,21519,0.27258664115996123

@@ -1,8 +1,0 @@
-{
-  "weights": {
-    "agy": 0.25,
-    "codex": 0.1,
-    "retro": 0.65
-  },
-  "threshold": 0.132
-}

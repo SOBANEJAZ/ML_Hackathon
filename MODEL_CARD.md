@@ -1,11 +1,22 @@
-# FEEDER-24 hybrid model card
+# FEEDER-24 model card · agy ensemble
 
-**Inputs and training.** The three native models use the organizer’s meter, outage, weather, feeder and calendar data. They clean meter units, align local timestamps, and estimate full-service demand outside outages. The hybrid adds a layer fitted or selected using original synthetic development data derived from the organizer’s data and time-separated organizer training diagnostics. All blend and scheduling settings were frozen before reading fresh benchmark scores.
+The native ensemble blends LightGBM, XGBoost, CatBoost and residual neural networks. Demand weights vary by feeder category and workday. A small trip correction preserves most of the native log odds. The original revision is 737378492544.
 
-**Trip prediction.** Combine agy’s tree and neural network ensemble, codex’s boosted trees and mlthingy’s five-classifier ensemble on the log-odds scale. Weights are 0.25, 0.10 and 0.65. Flag a block when the combined probability reaches **0.132**.
+**Data and forecast.** Training uses the organizer’s data. Meter timestamps convert to Pakistan time. The demand correction pools feeder-hour curves by category, resolves units and duplicates, and filters outage and recovery hours. Recent measurements, weather and calendar adjust the forecast. The native demand share spans 18–75% according to the observed weekday pattern. Trip risk uses the native probability, historical feeder and block rates, recent trips, load-adjusted voltage, forecast weather and the midnight complaint snapshot. The fixed flag cutoff is **0.140**.
 
-**Demand and shedding.** Blend three hourly forecasts and adjust toward clean weather-matched and same-hour history when the usual weekday pattern weakens. The scheduler uses 75% hybrid forecast and 25% same-hour reference. It applies a **0.4% mean safety margin**, 8% independent feeder uncertainty and at least 4% shared station uncertainty. Disagreement with the other models and recent meters widens the latter. Two 24-state beam searches start from normal and 80% uncertainty. Feeder-level optimization and the expected competition replay cost select the final schedule. Critical feeders stay on.
+**Shedding.** A deterministic 24-state beam search followed by a feeder-wise dynamic program keeps critical feeders on. The planner combines 64% demand forecast with a 36% recent-load reference. Its mean safety margin is 0.4%. It models 8% independent feeder uncertainty and 4% shared station uncertainty, widening the latter when forecasts disagree with recent load. It prices cold-load pickup, breaker trips, daily excess and long outages.
 
-**Fresh evaluation.** On 90 new synthetic days the hybrid scored ROC-AUC 0.7213, F1 0.2891, demand RMSE 0.3348 MW, R² 0.9586, and replay cost 66,985. The single-model incumbent scored 0.7229, 0.2905, 0.3464 MW, 0.9556, and 68,340. On 15 later held-out recorded target dates, hybrid AUC/F1/RMSE were 0.7805/0.3229/0.5266 MW. That last RMSE uses eligible energized meter readings. Historical weather forecasts and midnight complaints were reconstructed.
+**Validation.** Development used organizer training history and 45 synthetic target days. The two evaluation rows below cover 45 later organizer history dates and 90 newly simulated days. Historical trip starts are observed. Historical demand uses eligible energized meters, and historical weather forecasts and midnight complaints were reconstructed. Only the synthetic tests supply complete target-day demand for all stations.
 
-**Deployment.** Serialized model and coefficient files occupy 158.4 MiB. One complete CPU run produced the three official CSVs and station dashboard in 50.5 seconds in a separate process with the other evaluations idle. Each component runs its own inference entry point. See [README.md](README.md) for fresh-folder inference and CSV downloads.
+| Evaluation | ROC-AUC ↑ | F1 ↑ | RMSE, MW ↓ | R² ↑ | Replay cost ↓ |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Original · recorded history | 0.8150 | 0.3533 | 0.4577 | 0.9346 | — |
+| Original · synthetic | 0.7362 | 0.2897 | 0.5204 | 0.8991 | 98,396 |
+| Release · recorded history | 0.8149 | 0.3553 | 0.4532 | 0.9359 | — |
+| Release · synthetic | 0.7388 | 0.2893 | 0.3298 | 0.9595 | 63,360 |
+
+**Deployment.** Serialized weights and fitted coefficients occupy approximately 169.66 MB (161.81 MiB). A fresh CPU process ran all 15 official windows in 17.63 seconds on the benchmark host, including loading weights and writing the CSVs. Run the Streamlit tester to select a station and day and download all three predictions.
+
+```bash
+python -m src.predict --input-dir /path/to/data/test --static-dir /path/to/data --model-dir models --output-dir results
+```

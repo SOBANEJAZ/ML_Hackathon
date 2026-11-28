@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="description" content="Inspect a FEEDER-24 station decision, run the submitted hybrid on new inputs, and audit its implementation and validation.">
-<title>FEEDER-24 hybrid · Evaluator guide</title>
+<meta name="description" content="Run AGY on a new FEEDER-24 test folder, inspect a station decision and review the evidence behind its forecasts.">
+<title>AGY · FEEDER-24 evaluator guide</title>
 <style>
 :root {
   color-scheme: light;
@@ -151,172 +151,77 @@ footer a { display: inline-flex; min-height: 40px; align-items: center; }
 </head>
 <body>
 <a href="#main" class="skip">Skip to evaluator guide</a>
-<header class="mast">
-  <div class="wrap">
-    <span class="brand"><span class="mark" aria-hidden="true"><i></i><i></i><i></i></span>FEEDER-24</span>
-    <a class="revision" href="https://github.com/SOBANEJAZ/ML_Hackathon/tree/dfd27048a325d89ed186b0dc8c849e1058f2be77">Submitted revision <code>dfd2704</code></a>
-  </div>
-</header>
+<header class="mast"><div class="wrap"><span class="brand"><span class="mark" aria-hidden="true"><i></i><i></i><i></i></span>FEEDER-24</span><span class="revision">AGY evaluator guide</span></div></header>
 <main id="main" tabindex="-1">
-  <div class="opening">
-    <div class="wrap">
-      <div>
-        <h1>Hybrid model evaluator guide</h1>
-        <p class="lead">The hybrid forecasts feeder trips and hourly demand, then chooses which feeders to switch off when a station faces a supply limit.</p>
-        <div class="actions"><a class="primary" href="submissions/dashboard.html">Open station dashboard</a><a href="#run">Run on your data</a></div>
-      </div>
-      <figure class="station">
-        <figcaption><strong>GS1 at 18:00</strong><span>8 July 2026 · Pakistan time · Submitted example</span></figcaption>
-        <div class="measure"><div class="measure-label"><span>Full-service demand forecast</span><b>43.79 MW</b></div><div class="track" aria-hidden="true"><i style="width:87.58%"></i></div></div>
-        <div class="measure supply"><div class="measure-label"><span>Available supply</span><b>35.59 MW</b></div><div class="track" aria-hidden="true"><i style="width:71.18%"></i></div></div>
-        <div class="measure draw"><div class="measure-label"><span>Forecast draw after scheduling</span><b>33.08 MW</b></div><div class="track" aria-hidden="true"><i style="width:66.16%"></i></div></div>
-        <p class="reading">The plan switches off <strong>F11 and F21</strong> for this hour.</p>
-      </figure>
+  <div class="opening"><div class="wrap">
+    <div><h1>Evaluate the AGY control room</h1>
+      <p class="lead">Run the trained ensemble on a new test folder. Inspect the demand forecast, six-hour trip risks and hourly shedding decisions for one grid station and day.</p>
+      <div class="actions"><a class="primary" href="#run">Start the station tester</a><a href="#decision">Inspect the example</a></div>
     </div>
-  </div>
+    <figure class="station"><figcaption><strong>GS1 at 18:00</strong><span>8 July 2026 · Pakistan time · Fresh AGY run</span></figcaption>
+      <div class="measure"><div class="measure-label"><span>Full-service demand forecast</span><b>43.75 MW</b></div><div class="track" aria-hidden="true"><i style="width:87.51%"></i></div></div>
+      <div class="measure supply"><div class="measure-label"><span>Available supply</span><b>35.59 MW</b></div><div class="track" aria-hidden="true"><i style="width:71.18%"></i></div></div>
+      <div class="measure draw"><div class="measure-label"><span>Forecast online draw with pickup</span><b>32.84 MW</b></div><div class="track" aria-hidden="true"><i style="width:65.68%"></i></div></div>
+      <p class="reading">AGY schedules <strong>F21 and F26</strong> off for this hour, leaving <strong>2.75 MW</strong> of forecast headroom.</p>
+    </figure>
+  </div></div>
   <div class="wrap layout">
-    <nav class="contents" aria-label="Guide sections">
-      <strong>In this guide</strong>
-      <ul><li><a href="#decision">Inspect a decision</a></li><li><a href="#run">Run the model</a></li><li><a href="#implementation">How it works</a></li><li><a href="#stack">Technology stack</a></li><li><a href="#validation">Validation results</a></li></ul>
-    </nav>
+    <nav class="contents" aria-label="Guide sections"><strong>In this guide</strong><ul><li><a href="#run">Run the model</a></li><li><a href="#decision">Inspect a decision</a></li><li><a href="#implementation">How AGY works</a></li><li><a href="#validation">Validation results</a></li><li><a href="#outputs">Read the outputs</a></li></ul></nav>
     <article aria-label="Evaluator instructions">
-      <section id="decision">
-        <h2>Inspect a decision in two minutes</h2>
-        <ol>
-          <li>Open the <a href="submissions/dashboard.html">station dashboard</a>. Set <strong>Grid station</strong> to <strong>GS1</strong> and <strong>Target day</strong> to <strong>2026-07-08</strong>.</li>
-          <li>Expand <strong>Hourly dispatch · MW</strong> below the feeder table and inspect the <strong>18:00</strong> row. Demand would exceed supply with every feeder on. The plan sheds F11 and F21, leaving about <strong>2.51 MW of forecast headroom</strong>. Online draw includes the temporary rise in load when power returns to a feeder.</li>
-          <li>In <strong>Feeder plan</strong>, find <strong>F16</strong> and the <strong>18–24</strong> column. Its <strong>47.5%</strong> probability carries a flag, which corresponds to <code>trip_flag=1</code> in the CSV. F16 is critical and stays energized. The flag alerts the operator to an unplanned trip risk. The separate shedding command controls planned outages.</li>
-        </ol>
-        <p>Switch the station or day to inspect another plan. These values are forecasts made on organizer inputs. The organizer holds the official outcomes.</p>
+      <section id="run"><h2>Run the station tester</h2>
+        <p>From the repository root, create a Python 3.12 environment and start Streamlit. The commands below use a POSIX shell. Open the local URL printed in the terminal.</p>
+        <div class="codebox"><div class="codehead"><span>Launch the Streamlit interface</span><button type="button" class="copy" aria-label="Copy Streamlit commands" hidden>Copy</button></div><pre tabindex="0"><code>python3.12 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements-streamlit.txt
+python -m streamlit run streamlit_app.py</code></pre></div>
+        <p>In <strong>AGY station tester</strong>, choose <strong>Example</strong> for the bundled tight-supply window, <strong>Upload ZIP</strong> for an archive, or <strong>Local folder</strong>. Select <strong>Run forecast</strong>, choose a grid station and target day, then use the download buttons to save the three CSVs.</p>
+        <div class="links"><a href="streamlit_app.py">Streamlit implementation</a><a href="requirements-streamlit.txt">Streamlit dependencies</a></div>
+        <h3>Run from the command line</h3>
+        <p>The test folder supplies the meter readings, outage logs, weather, station budgets and target-row CSVs. Set <code>DATA</code> to its parent directory, where <code>feeders.csv</code> and <code>calendar.csv</code> normally live. Run the following commands in a Python 3.12 environment.</p>
+        <div class="codebox"><div class="codehead"><span>Generate prediction files</span><button type="button" class="copy" aria-label="Copy prediction commands" hidden>Copy</button></div><pre tabindex="0"><code>python -m pip install -r requirements.txt
+DATA=/absolute/path/to/data
+python -m src.predict --input-dir "$DATA/test" --static-dir "$DATA" &#92;
+  --model-dir models --output-dir results</code></pre></div>
+        <p>The CLI writes <code>submission_a.csv</code>, <code>submission_b.csv</code>, <code>submission_c.csv</code> and <code>summary.json</code> to the output directory. The summary includes elapsed time, target counts, flags and scheduled feeder-hours.</p>
       </section>
-      <section id="run">
-        <h2>Run the model on a new window</h2>
-        <p>Open a terminal in the extracted <code>hybrid</code> branch. The commands below use Python 3.12 and a POSIX shell. Install each component in its own environment once. The fitted models and dashboard then run offline.</p>
-        <div class="codebox">
-          <div class="codehead"><span>Install from the branch root</span><button class="copy" type="button" aria-label="Copy install commands" hidden>Copy</button></div>
-          <pre tabindex="0"><code>for model in agy codex retro; do
-  python3.12 -m venv ".venvs/$model"
-  ".venvs/$model/bin/python" -m pip install -r "components/$model/requirements.txt"
-done</code></pre>
-        </div>
-        <h3>Point the predictor at the organizer files</h3>
-        <p>Set <code>DATA</code> to the folder containing <code>feeders.csv</code> and <code>calendar.csv</code>. Its <code>test/</code> folder holds the A and B query rows, meter readings, trip and shedding logs, weather, and station supply. Set <code>TEST</code> to a different organizer-format window folder if needed. Choose a fresh output directory.</p>
-        <div class="codebox">
-          <div class="codehead"><span>Predict and inspect timings</span><button class="copy" type="button" aria-label="Copy prediction commands" hidden>Copy</button></div>
-          <pre tabindex="0"><code>DATA="/absolute/path/to/organizer/data"
-TEST="$DATA/test"
-OUT="judge-results"
-.venvs/agy/bin/python predict.py --test "$TEST" --static "$DATA" --out "$OUT"
-cat "$OUT/run.json"</code></pre>
-        </div>
-        <p>Open <code>judge-results/dashboard.html</code> in a browser. The neighboring <code>run.json</code> reports elapsed seconds and separate timings for <code>agy</code>, <code>codex</code>, and <code>retro</code> (mlthingy). To inspect native CSVs and logs, add <code>--keep-components judge-components</code> to the prediction command.</p>
-        <h3>Check the outputs</h3>
-        <p>Compare each output’s <code>row_id</code> sequence with its query file. The links below open the submitted examples. Your fresh run writes the same filenames under <code>judge-results/</code>.</p>
-        <ul class="schema">
-          <li><a href="submissions/submission_a.csv">Task A · Trip risk</a><code>row_id,trip_prob,trip_flag</code><span>One row per feeder and six-hour block in Task A query order. Probability ranges from 0 to 1. A flag of 1 marks elevated risk.</span></li>
-          <li><a href="submissions/submission_b.csv">Task B · Demand</a><code>row_id,demand_mw</code><span>One row per feeder-hour in Task B query order. Demand estimates the nonnegative MW the feeder would draw with service available.</span></li>
-          <li><a href="submissions/submission_c.csv">Task C · Shedding</a><code>row_id,shed</code><span>Uses the Task B row IDs and order. A command of 1 schedules that feeder off for the hour. A command of 0 keeps it energized in the plan.</span></li>
-        </ul>
-        <details>
-          <summary>Verify row IDs and row counts with Python</summary>
-          <div class="codebox">
-            <div class="codehead"><span>Run in the same shell</span><button class="copy" type="button" aria-label="Copy row verification commands" hidden>Copy</button></div>
-            <pre tabindex="0"><code>python3.12 - "$TEST" "$OUT" &lt;&lt;'PY'
-import csv
-import sys
-from pathlib import Path
-
-def ids(path):
-    with path.open(encoding="utf-8-sig", newline="") as stream:
-        return [row["row_id"] for row in csv.DictReader(stream)]
-
-test, out = map(Path, sys.argv[1:])
-for task, query in (("a", "a"), ("b", "b"), ("c", "b")):
-    expected = ids(test / f"task_{query}_rows.csv")
-    actual = ids(out / f"submission_{task}.csv")
-    if actual != expected or len(set(actual)) != len(expected):
-        raise ValueError(f"Task {task.upper()}: row ID mismatch")
-    print(task.upper(), len(actual), "rows match in order")
-PY</code></pre>
-          </div>
-        </details>
-        <p>The 15 official windows produce 2,400 trip rows, 14,400 demand rows and 14,400 shedding rows. Window counts vary with the evaluation input.</p>
+      <section id="decision"><h2>Inspect a station decision</h2>
+        <p>To reproduce this example in Streamlit, choose <strong>Local folder</strong>, enter the organizer’s 15-window test directory, and select <strong>Run forecast</strong>.</p>
+        <ol><li>Set <strong>Grid station</strong> to GS1 and <strong>Target day</strong> to 8 July 2026.</li>
+          <li>Expand <strong>Hourly dispatch table (MW)</strong>. At 18:00 the forecast exceeds the 35.59 MW budget before shedding. The schedule switches off F21 and F26. The estimated draw of 32.84 MW includes the extra load from feeders returning to service.</li>
+          <li>Find critical feeder <strong>F16</strong> in the trip-risk table. Its 18:00–24:00 probability is <strong>46.7%</strong>, above the 14.0% flag threshold. F16 stays energized under the plan. A trip flag calls for monitoring, while a shedding command controls service.</li>
+          <li>Switch stations or dates. Use the downloads to follow a feeder-block risk or a feeder-hour decision back to its organizer query row.</li></ol>
+        <p>The chart uses forecast demand. The organizer evaluates the schedule against hidden full-service demand.</p>
       </section>
-      <section id="implementation">
-        <h2>How the hybrid builds a station plan</h2>
-        <ol class="flow" aria-label="Inference pipeline">
-          <li><strong>Read the window</strong><small>Target rows, seven days of history, forecast weather, feeder catalog, calendar and supply.</small></li>
-          <li><strong>Run three predictors</strong><small>agy, codex and mlthingy load fitted models in separate Python processes.</small></li>
-          <li><strong>Combine and schedule</strong><small>Pool trip risks, blend demand, then optimize the hourly plan for each station.</small></li>
-        </ol>
-        <p>The predictor joins forecasts by the organizer’s row IDs. Its adapter supplies temporary IDs to native models that require them and restores the originals before combining. The output writer checks ID coverage, numeric ranges and binary decisions, then writes the three CSVs in query order.</p>
-        <div class="links"><a href="predict.py">Inference controller</a><a href="identifiers.py">ID adapter</a><a href="combine.py">Output validation</a></div>
-
-        <h3>Task A · Estimate unplanned trip risk</h3>
-        <p>For each six-hour block, the model converts three probabilities to log odds and takes a weighted sum: <strong>25% agy, 10% codex and 65% mlthingy</strong>. It converts the sum back to a probability and flags values at or above <strong>0.132</strong>. Evaluators can use the probability for ROC-AUC and the shipped flag for F1. The team selected the cutoff on development data before scoring the fresh cases.</p>
-        <div class="links"><a href="risk.py">Risk calculation</a><a href="risk_config.json">Weights and cutoff</a><a href="validation/risk_development.md">Cutoff selection</a></div>
-
-        <h3>Task B · Estimate demand with every feeder energized</h3>
-        <p>The model aligns local timestamps, normalizes meter units and filters outage and recovery periods before estimating recent load patterns. It checks how well recent clean readings follow the learned weekday pattern. With strong agreement it gives mlthingy more weight. With weak agreement it shifts weight toward codex and toward historical readings adjusted for weather and calendar. If the historical estimate is unavailable, it uses the component forecasts alone.</p>
-        <div class="links"><a href="demand_upgrade.py">Meter and weather adjustment</a><a href="power.py">Demand blend</a></div>
-
-        <h3>Task C · Schedule planned outages under a supply limit</h3>
-        <p>The scheduler uses <strong>75% hybrid demand and 25% same-hour reference load</strong>. It adds a <strong>0.4% mean safety margin</strong> and models uncertainty separately for individual feeders (8%) and shared station demand (at least 4%). Disagreement between forecasts or with recent meters widens station uncertainty.</p>
-        <p>Two searches each retain up to 24 candidate schedules at a time and start with different uncertainty levels. The planner refines individual feeder schedules, then selects the lower expected replay cost. It accounts for feeder priority, whole-station overload, extra demand on restoration and duration penalties. Critical feeders are excluded from the set of switchable feeders.</p>
-        <div class="links"><a href="dispatch_upgrade.py">Scheduling algorithm</a><a href="power.py">Expected-cost comparison</a><a href="validation/power_design.md">Development evidence</a></div>
+      <section id="implementation"><h2>How AGY makes its predictions</h2>
+        <p>AGY loads saved LightGBM, XGBoost and CatBoost models alongside residual neural networks. It runs on CPU. The pipeline converts UTC meter readings to Pakistan time, resolves meter units and uses outage histories to identify observations suitable for estimating full-service demand.</p>
+        <h3>Task A · Trip risk</h3><p>For each feeder and six-hour block, AGY estimates the probability that an unplanned trip starts in that block. A correction combines the ensemble probability with historical feeder and block rates, recent trips, load-adjusted voltage, forecast weather and the midnight complaints snapshot. A probability of at least <strong>0.140</strong> produces a positive flag.</p>
+        <h3>Task B · Full-service demand</h3><p>AGY estimates how many MW each feeder would draw if energized for the entire hour. It blends category- and workday-specific model predictions with a forecast based on weather, calendar and recent clean readings. The native demand share varies from <strong>18% to 75%</strong> according to how well the recent weekday pattern matches training history.</p>
+        <h3>Task C · Shedding schedule</h3><p>For each station-day, AGY blends 64% of the demand forecast with 36% of a recent-load estimate. A deterministic search retains up to 24 candidate states per hour and refines the result one feeder at a time. Critical feeders stay energized. The planner uses a 0.4% mean margin, 8% independent feeder uncertainty and a 4% shared station uncertainty that increases when history and forecast disagree.</p>
+        <p>On reconnection, pickup raises demand by 12% per consecutive scheduled hour off, capped at 36%. Exceeding station supply cuts service to every feeder for that hour in the organizer replay. Exceeding six daily hours off or two consecutive hours off adds a duration charge.</p>
+        <div class="links"><a href="src/predict.py">Prediction entry point</a><a href="src/upgrades/risk_upgrade.py">Trip correction</a><a href="src/upgrades/demand_upgrade.py">Demand correction</a><a href="src/upgrades/dispatch_upgrade.py">Scheduler</a><a href="training/TRAINING.md">Training notes</a></div>
       </section>
-
-      <section id="stack">
-        <h2>Technology stack</h2>
-        <p>The Python 3.12 command-line controller runs the components sequentially on CPU. Each component has its own dependencies so its serialized estimators load with their tested library versions.</p>
-        <div class="tablewrap"><table>
-          <thead><tr><th scope="col">Component</th><th scope="col">Implementation and role</th></tr></thead>
-          <tbody>
-            <tr><th scope="row"><a href="components/agy/MODEL_CARD.md">agy</a></th><td>LightGBM, XGBoost, CatBoost and residual neural networks contribute trip and demand forecasts. NumPy and pandas support the feature pipeline.</td></tr>
-            <tr><th scope="row"><a href="components/codex/MODEL_CARD.md">codex</a></th><td>A NumPy predictor evaluates 85 shallow boosted trees for risk and category-pooled ridge models for feeder-hour demand.</td></tr>
-            <tr><th scope="row"><a href="components/retro/MODEL_CARD.md">mlthingy</a><br><code>retro/</code></th><td>Five classifiers and three demand regressors use linear and tree estimators from scikit-learn, LightGBM, CatBoost and XGBoost. A joblib bundle stores the fitted estimators.</td></tr>
-            <tr><th scope="row"><a href="power.py">Hybrid</a></th><td>Python orchestrates inference and joins CSV rows. NumPy blends demand estimates and evaluates candidate dispatch plans. The coordinator runs in the agy environment.</td></tr>
-            <tr><th scope="row"><a href="components/codex/src/dashboard.py">Dashboard</a></th><td>Python writes a local HTML file with embedded station data and browser-side JavaScript. The viewer selects a station and date and can download each CSV beside the file.</td></tr>
-          </tbody>
-        </table></div>
-        <div class="links"><a href="components/agy/requirements.txt">agy dependencies</a><a href="components/codex/requirements.txt">codex dependencies</a><a href="components/retro/requirements.txt">mlthingy dependencies</a></div>
+      <section id="validation"><h2>Validation and deployment</h2>
+        <p>Development used organizer training records and 45 synthetic days. The following results come from separate evaluation dates. The simulated set supplies complete demand for all stations. The recorded set supplies observed trip starts and eligible energized meter readings. Its target weather forecasts and complaint counts were reconstructed.</p>
+        <div class="tablewrap"><table class="scores" aria-label="AGY validation metrics"><thead><tr><th scope="col">Metric</th><th scope="col">90 simulated days</th><th scope="col">45 recorded days</th></tr></thead><tbody>
+          <tr><th scope="row">Trip ROC-AUC ↑</th><td>0.7388</td><td>0.8149</td></tr>
+          <tr><th scope="row">Trip F1 ↑</th><td>0.2893</td><td>0.3553</td></tr>
+          <tr><th scope="row">Demand RMSE ↓</th><td>0.3298 MW</td><td>0.4532 MW</td></tr>
+          <tr><th scope="row">Demand R² ↑</th><td>0.9595</td><td>0.9359</td></tr>
+          <tr><th scope="row">Full replay cost ↓</th><td>63,360</td><td>Incomplete demand</td></tr>
+        </tbody></table></div>
+        <p>On the benchmark host, a fresh CPU process took <strong>17.63 seconds</strong> to load the weights, run all 15 organizer example windows and write the CSVs. The model card records <strong>161.81 MiB</strong> of serialized weights and fitted coefficients in the evaluated release. Official leaderboard scores require the organizer’s private outcomes.</p>
+        <div class="links"><a href="MODEL_CARD.md">AGY model card</a><a href="requirements.txt">Model dependencies</a><a href="streamlit_app.py">Station tester</a></div>
       </section>
-
-      <section id="validation">
-        <h2>What the validation shows</h2>
-        <p>Weights and scheduling settings were frozen before scoring these cases. Both columns use the same target rows. The comparison model is the upgraded mlthingy submission used before the hybrid. The organizer scores the private leaderboard separately.</p>
-        <div class="tablewrap"><table class="scores" aria-label="Hybrid and upgraded mlthingy results on fresh evaluation sets">
-          <thead><tr><th scope="col">Measure</th><th scope="col">Hybrid</th><th scope="col">mlthingy</th></tr></thead>
-          <tbody>
-            <tr class="group"><th scope="rowgroup" colspan="3">90 new synthetic days · complete demand and dispatch replay</th></tr>
-            <tr><th scope="row">Trip ROC-AUC ↑</th><td>0.7213</td><td>0.7229</td></tr>
-            <tr><th scope="row">Trip F1 ↑</th><td>0.2891</td><td>0.2905</td></tr>
-            <tr><th scope="row">Demand RMSE (MW) ↓</th><td>0.3348</td><td>0.3464</td></tr>
-            <tr><th scope="row">Demand R² ↑</th><td>0.9586</td><td>0.9556</td></tr>
-            <tr><th scope="row">Total replay cost ↓</th><td>66,985</td><td>68,340</td></tr>
-            <tr><th scope="row">Overloaded station-hours ↓</th><td>265</td><td>236</td></tr>
-          </tbody>
-          <tbody>
-            <tr class="group"><th scope="rowgroup" colspan="3">15 held-out recorded dates · trips and eligible meter readings</th></tr>
-            <tr><th scope="row">Trip ROC-AUC ↑</th><td>0.7805</td><td>0.7780</td></tr>
-            <tr><th scope="row">Trip F1 ↑</th><td>0.3229</td><td>0.3066</td></tr>
-            <tr><th scope="row">Demand RMSE (MW) ↓</th><td>0.5266</td><td>0.5311</td></tr>
-            <tr><th scope="row">Demand R² ↑</th><td>0.9103</td><td>0.9088</td></tr>
-          </tbody>
-        </table></div>
-        <p><strong>Dispatch tradeoff.</strong> In simulation the hybrid reduced demand error and total replay cost. It also incurred 29 more overloaded station-hours, and its trip F1 was slightly lower. Replay cost accounts for priority-weighted unserved demand, breaker outages and duration penalties, so overload count alone cannot reproduce the score.</p>
-        <p><strong>Recorded-data coverage.</strong> Trip labels come from recorded incidents. Demand evaluation uses 11,186 eligible energized feeder-hours out of 14,400 requested. Weather forecasts and midnight complaint counts were reconstructed. The recorded data cannot support a complete station replay because some full-service loads are unobserved.</p>
-        <div class="links"><a href="validation/fresh_synthetic.csv">All synthetic scores</a><a href="validation/fresh_observed.csv">All recorded scores</a><a href="validation/evaluation_protocol.json">Evaluation protocol</a></div>
-
-        <h3>Size, runtime and reproducibility</h3>
-        <p>The fitted model files occupy <strong>166.06 MB</strong> (158.4 MiB). A fresh CPU process completed the 15 official windows in <strong>50.52 seconds</strong>, including the three CSVs and dashboard. All three CSVs matched the submitted outputs byte for byte. Runtime depends on hardware and competing workloads.</p>
-        <p class="note">One additional release check used opaque row IDs and a separate static-data folder. It reproduced all 160 risk rows, 960 demand rows and 960 shedding rows of the corresponding official window.</p>
-        <div class="links"><a href="MODEL_CARD.md">Submitted model card</a><a href="validation/release_checks.json">Release checks</a><a href="validation/frozen.json">Frozen model hashes</a></div>
+      <section id="outputs"><h2>Read the outputs</h2>
+        <p>Use the download buttons after a Streamlit forecast, or open the files in the directory passed to <code>--output-dir</code>. Match <code>row_id</code> to the input query to identify the feeder, date and time.</p>
+        <ul class="schema"><li><strong>Trip estimates</strong><span><code>submission_a.csv</code> · <code>row_id,trip_prob,trip_flag</code> · One probability and binary flag per feeder and six-hour block.</span></li>
+          <li><strong>Hourly demand</strong><span><code>submission_b.csv</code> · <code>row_id,demand_mw</code> · Full-service demand in MW for each feeder-hour.</span></li>
+          <li><strong>Shedding plan</strong><span><code>submission_c.csv</code> · <code>row_id,shed</code> · 1 switches the feeder off, 0 leaves it energized.</span></li></ul>
       </section>
     </article>
   </div>
 </main>
-<footer><div class="wrap"><span>FEEDER-24 hybrid · Evaluator guide</span><a href="#main">Back to top</a></div></footer>
+<footer><div class="wrap"><span>AGY · FEEDER-24 evaluator guide</span><a href="#main">Back to top</a></div></footer>
 <p id="copy-status" role="status" style="position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)"></p>
 <script>
 for (const button of document.querySelectorAll('.copy')) {

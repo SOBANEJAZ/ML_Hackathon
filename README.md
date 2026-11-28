@@ -12,9 +12,13 @@ python3.12 -m venv .venv
 .venv/bin/python -m streamlit run streamlit_app.py --server.address 127.0.0.1
 ```
 
-Open the local URL printed by Streamlit. Select **Example** and click **Run forecast** to test a synthetic day with constrained supply. Choose a grid station and target day to inspect hourly demand, available supply, pickup-adjusted draw, six-hour trip flags and the planned switching schedule. Download the three CSVs for that run.
+Open the local URL printed by Streamlit. Under **Example**, choose **Tight supply**, **Meter disruptions**, or **Seasonal demand**. The preview shows the actual test windows, stations, feeders and hourly supply. Click **Run test** to generate predictions and score the example against its synthetic answer key.
 
-Choose **Upload ZIP** or **Local folder** to run your own organizer-format data. The ZIP may contain a parent directory. Place `feeders.csv` and `calendar.csv` beside `test/`. The [example ZIP](examples/tight_supply_window.zip) shows the layout.
+- **Test scores** shows trip ROC-AUC and F1, demand RMSE in MW, and the cost of replaying AGY’s dispatch against known demand. Inspect missed trips and the largest demand errors.
+- **Station explorer** shows demand, supply, forecast headroom, trip alerts and scheduled outages for a station and day.
+- **Downloads** provides the three prediction CSVs individually or together as a ZIP.
+
+For your own data, select **Upload ZIP** or **Local folder**. Put `feeders.csv` and `calendar.csv` beside `test/`. The [example input ZIP](examples/tight_supply_window.zip) shows the layout. After a run, you can score your own labels by uploading a separate ZIP with `task_a_truth.csv` (`row_id,trip`) and `task_b_truth.csv` (`row_id,demand_mw`). Each file must cover exactly its task’s query IDs. [Example answer key](examples/tight_supply_answers.zip)
 
 ## Run from the command line
 

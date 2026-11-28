@@ -174,7 +174,7 @@ footer a { display: inline-flex; min-height: 40px; align-items: center; }
 source .venv/bin/activate
 python -m pip install -r requirements-streamlit.txt
 python -m streamlit run streamlit_app.py</code></pre></div>
-        <p>In <strong>AGY station tester</strong>, choose <strong>Example</strong> for the bundled tight-supply window, <strong>Upload ZIP</strong> for an archive, or <strong>Local folder</strong>. Select <strong>Run forecast</strong>, choose a grid station and target day, then use the download buttons to save the three CSVs.</p>
+        <p>In <strong>AGY test bench</strong>, choose a built-in example or select <strong>Upload ZIP</strong> or <strong>Local folder</strong> for your own data. Check the dataset preview, then select <strong>Run test</strong>. <strong>Test scores</strong> reports trip ROC-AUC and F1, demand RMSE and dispatch replay cost for labeled inputs. Open <strong>Station explorer</strong> to inspect a station and day or <strong>Downloads</strong> to save the CSVs.</p>
         <div class="links"><a href="streamlit_app.py">Streamlit implementation</a><a href="requirements-streamlit.txt">Streamlit dependencies</a></div>
         <h3>Run from the command line</h3>
         <p>The test folder supplies the meter readings, outage logs, weather, station budgets and target-row CSVs. Set <code>DATA</code> to its parent directory, where <code>feeders.csv</code> and <code>calendar.csv</code> normally live. Run the following commands in a Python 3.12 environment.</p>
@@ -185,7 +185,7 @@ python -m src.predict --input-dir "$DATA/test" --static-dir "$DATA" &#92;
         <p>The CLI writes <code>submission_a.csv</code>, <code>submission_b.csv</code>, <code>submission_c.csv</code> and <code>summary.json</code> to the output directory. The summary includes elapsed time, target counts, flags and scheduled feeder-hours.</p>
       </section>
       <section id="decision"><h2>Inspect a station decision</h2>
-        <p>To reproduce this example in Streamlit, choose <strong>Local folder</strong>, enter the organizer’s 15-window test directory, and select <strong>Run forecast</strong>.</p>
+        <p>To reproduce this example in Streamlit, choose <strong>Local folder</strong>, enter the organizer’s 15-window test directory, select <strong>Run test</strong>, then open <strong>Station explorer</strong>.</p>
         <ol><li>Set <strong>Grid station</strong> to GS1 and <strong>Target day</strong> to 8 July 2026.</li>
           <li>Expand <strong>Hourly dispatch table (MW)</strong>. At 18:00 the forecast exceeds the 35.59 MW budget before shedding. The schedule switches off F21 and F26. The estimated draw of 32.84 MW includes the extra load from feeders returning to service.</li>
           <li>Find critical feeder <strong>F16</strong> in the trip-risk table. Its 18:00–24:00 probability is <strong>46.7%</strong>, above the 14.0% flag threshold. F16 stays energized under the plan. A trip flag calls for monitoring, while a shedding command controls service.</li>

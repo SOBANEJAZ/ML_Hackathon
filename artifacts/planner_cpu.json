@@ -1,0 +1,48 @@
+{
+  "comparison": "Published planner and vectorized planner with the same published model",
+  "hardware_scope": "Local CPU",
+  "windows": 15,
+  "timed_operation": "CLI startup through predictions.zip",
+  "order": "Alternating baseline-first and updated-first pairs",
+  "python": "3.14.8",
+  "machine": "x86_64",
+  "numpy": "2.5.4",
+  "baseline_engine": "published",
+  "published_planner": {
+    "seconds": [
+      6.1722476670001925,
+      5.661410122000234,
+      5.117372391998288,
+      5.914885498999865,
+      5.543556615999478
+    ],
+    "median_seconds": 5.661410122000234,
+    "model_bytes": 189235,
+    "model_sha256": "e99d96de0a66bbbf9980bf95d9705b28b2de640fbbb79d448c88b8084d032e7b",
+    "prediction_zip_sha256": "2098dfd885b3d6dee646f7e02c7eed0a166cb54a285e769588ef3e9e6e49ddb5",
+    "rows": {
+      "a": 2400,
+      "b": 14400,
+      "c": 14400
+    }
+  },
+  "vectorized_planner": {
+    "seconds": [
+      5.240210064999701,
+      4.542124474000957,
+      4.774136322999766,
+      4.872616534999906,
+      4.619697440999516
+    ],
+    "median_seconds": 4.774136322999766,
+    "model_bytes": 189235,
+    "model_sha256": "e99d96de0a66bbbf9980bf95d9705b28b2de640fbbb79d448c88b8084d032e7b",
+    "prediction_zip_sha256": "2098dfd885b3d6dee646f7e02c7eed0a166cb54a285e769588ef3e9e6e49ddb5",
+    "rows": {
+      "a": 2400,
+      "b": 14400,
+      "c": 14400
+    }
+  },
+  "median_elapsed_reduction_fraction": 0.15672310959287739
+}

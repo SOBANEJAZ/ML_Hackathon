@@ -43,6 +43,23 @@ def subsets(critical):
     return masks
 
 
+def beam_indices(rank, counts, streak, masks, width):
+    order = np.argsort(rank, axis=None)
+    limit = min(len(order), width * 3)
+    while True:
+        parents, actions = np.divmod(order[:limit], len(masks))
+        proposed = masks[actions]
+        daily = counts[parents] + proposed
+        consecutive = np.minimum(streak[parents] + 1, 3) * proposed
+        states = np.ascontiguousarray(daily.astype(np.uint32) * 4 + consecutive.astype(np.uint32))
+        keys = states.view(np.dtype((np.void, states.strides[0]))).ravel()
+        _, first = np.unique(keys, return_index=True)
+        if len(first) >= width or limit == len(order):
+            best = np.sort(first)[:width]
+            return parents[best], actions[best]
+        limit = min(len(order), limit * 2)
+
+
 def plan_station(demand, supply, critical, weight, spread, common, margin, width=36):
     masks = subsets(tuple(bool(c) for c in critical))
     kept = (1 - masks).astype(float)
@@ -71,20 +88,7 @@ def plan_station(demand, supply, critical, weight, spread, common, margin, width
         potential = 0.42 * np.maximum(0, counts - allowance) ** 2
         increment = 0.42 * np.maximum(0, counts + 1 - allowance) ** 2 - potential
         rank = cost + potential.sum(1)[:, None] + increment @ shed.T
-        order = np.argsort(rank, axis=None)
-        parents, actions, keys = [], [], set()
-        for candidate in order:
-            parent, action = divmod(int(candidate), len(masks))
-            next_count = counts[parent] + masks[action]
-            next_streak = np.minimum(streak[parent] + 1, 3) * masks[action]
-            key = (next_count.tobytes(), next_streak.tobytes())
-            if key in keys:
-                continue
-            keys.add(key)
-            parents.append(parent)
-            actions.append(action)
-            if len(keys) == width:
-                break
+        parents, actions = beam_indices(rank, counts, streak, masks, width)
         chosen = masks[actions]
         counts = counts[parents] + chosen
         streak = np.minimum(streak[parents] + 1, 3) * chosen
@@ -114,8 +118,11 @@ def replay(demand, supply, critical, weight, instruction):
     return np.array(costs), np.array(breakers), np.array(draws)
 
 
-def station_spec(catalog, errors, station):
-    members = np.flatnonzero(feeder_values(catalog, "grid_station", str) == station)
+def station_spec(catalog, errors, station, day=None):
+    active = feeder_values(catalog, "grid_station", str) == station
+    if day is not None:
+        active &= feeder_values(catalog, "commissioned", str) <= day.isoformat()
+    members = np.flatnonzero(active)
     return (members, feeder_values(catalog, "critical", int)[members],
             feeder_values(catalog, "priority_weight")[members],
             np.array(errors["independent"])[members], errors["common"][station], errors["margin"][station])

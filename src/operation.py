@@ -9,10 +9,12 @@ from time import perf_counter
 
 import numpy as np
 
+from .challengers import blend_demand, demand_features, trip_features
 from .demand import base_forecast, corrected, recent_corrections
 from .inputs import feeder_values, test_windows
 from .planner import plan_station, replay, station_spec
-from .risk import predict_risk, risk_features
+from .portable import raw_predict
+from .risk import logistic, predict_risk, risk_features
 from .training import load_model
 
 
@@ -95,6 +97,7 @@ def predict(folder, model, out, station=None, date=None, window=None):
     start = perf_counter()
     meta, coeff, curves = load_model(model)
     catalog, errors = meta["catalog"], meta["errors"]
+    forests, recipe = meta.get("forests", {}), meta.get("recipe", {})
     names = feeder_values(catalog, "feeder_id", str)
     index = {name: i for i, name in enumerate(names)}
     stations = feeder_values(catalog, "grid_station", str)
@@ -114,15 +117,25 @@ def predict(folder, model, out, station=None, date=None, window=None):
         shift = recent_corrections(data, base, [last])[0]
         demand = corrected(base[last], shift, meta["strength"])
         features = risk_features(data, catalog, base, curves, [last])
-        risk = predict_risk(meta["risk"], features)[0]
+        if "trip" in forests:
+            risk_x = trip_features(data, catalog, curves, features, [last])
+            risk = logistic(raw_predict(forests["trip"], risk_x))[0]
+        else:
+            risk = predict_risk(meta["risk"], features)[0]
+        if "demand" in forests:
+            ratios = raw_predict(forests["demand"], demand_features(data, catalog, [last]))[0]
+            demand = blend_demand(demand, ratios, feeder_values(catalog, "capacity_mw"), recipe["blend"])
         schedule = np.zeros_like(demand, dtype=np.int8)
         for st in sorted({stations[index[name]] for name in active}):
-            members, critical, weight, spread, common, margin = station_spec(catalog, errors, st)
-            if not set(names[members]).issubset(active):
+            members, critical, weight, spread, common, margin = station_spec(catalog, errors, st, target)
+            if set(names[members]) != {name for name in active if stations[index[name]] == st}:
                 raise ValueError(f"Window {key} has a partial feeder roster for {st}")
             if st not in budget or not np.all(np.isfinite(budget[st])):
                 raise ValueError(f"Window {key} requires 24 hourly supply values for {st}")
-            chosen = plan_station(demand[:, members], budget[st], critical, weight, spread, common, margin)
+            if recipe.get("margin") is not None:
+                margin = recipe["margin"]
+            chosen = plan_station(demand[:, members], budget[st], critical, weight, spread, common,
+                                  margin, width=recipe.get("width", 36))
             schedule[:, members] = chosen
             if (report is None and (station is None or station == st)
                     and (date is None or str(target) == date) and (window is None or window == key)):

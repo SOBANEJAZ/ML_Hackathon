@@ -2,6 +2,7 @@
 
 import json
 import os
+from datetime import date
 from pathlib import Path
 from tempfile import NamedTemporaryFile
 from time import perf_counter
@@ -9,8 +10,9 @@ from time import perf_counter
 import numpy as np
 
 from .demand import base_forecast, corrected, fit_demand, nanmedian, recent_corrections
-from .inputs import catalog_from, feeder_values, training_data
-from .planner import calibrate_errors, plan_station, replay, station_spec
+from .evaluation import evaluate_plan, station_days
+from .inputs import catalog_from, training_data
+from .planner import calibrate_errors
 from .risk import classification_scores, fit_risk, predict_risk, risk_features, voltage_curves
 
 
@@ -34,44 +36,32 @@ def choose_cut(p, y):
     return threshold
 
 
-def validate_planner(catalog, errors, truth, predictions):
-    hours = np.arange(24)
-    # Training has no supply file. These four public ratios define a reproducible stress test.
-    fraction = np.select([hours < 7, hours < 12, hours < 18], [0.99, 0.89, 0.85], default=0.80)
-    total_cost, base_cost, valid, trips, base_trips = 0.0, 0.0, 0, 0, 0
-    for station in sorted(set(feeder_values(catalog, "grid_station", str))):
-        members, critical, weight, spread, common, margin = station_spec(catalog, errors, station)
-        for actual, forecast in zip(truth, predictions):
-            demand = forecast[:, members]
-            available = fraction * demand.sum(axis=1)
-            measured = actual[:, members]
-            complete = np.isfinite(measured).all(axis=1)
-            if not np.any(complete):
-                continue
-            chosen = plan_station(demand, available, critical, weight, spread, common, margin)
-            costs, opened, _ = replay(measured, available, critical, weight, chosen)
-            baseline, opened_baseline, _ = replay(measured, available, critical, weight, np.zeros_like(chosen))
-            valid += int(complete.sum())
-            total_cost += float(costs[complete].sum())
-            base_cost += float(baseline[complete].sum())
-            trips += int(opened[complete].sum())
-            base_trips += int(opened_baseline[complete].sum())
-    return {"complete_station_hours": valid, "total_station_hours": len(truth) * 24 * len(set(feeder_values(catalog, "grid_station", str))),
-            "plan_cost": round(total_cost, 2), "no_shed_cost": round(base_cost, 2),
-            "plan_breaker_hours": trips, "no_shed_breaker_hours": base_trips,
-            "supply_fraction": [0.99, 0.89, 0.85, 0.80]}
+def validate_planner(catalog, errors, truth, predictions, days=None, reference=None):
+    days = [date.max] * len(truth) if days is None else days
+    cases = station_days(catalog, days, truth, predictions if reference is None else reference)
+    result = evaluate_plan(cases, predictions, errors)
+    for key in ("plan_cost", "no_shed_cost"):
+        result[key] = round(result[key], 2)
+    return {**result, "supply_fraction": [0.99, 0.89, 0.85, 0.80]}
 
 
-def save_model(path, catalog, risk, coefficients, curves, strength, threshold, errors):
+def save_model(path, catalog, risk, coefficients, curves, strength, threshold, errors,
+               recipe=None, forests=None):
     path = Path(path)
     path.parent.mkdir(parents=True, exist_ok=True)
     meta = {"format": 1, "catalog": catalog, "risk": risk, "strength": strength,
             "threshold": threshold, "errors": errors}
+    packed = {}
+    if recipe is not None:
+        meta.update(format=2, recipe=recipe)
+        for task, forest in (forests or {}).items():
+            for key, array in forest.items():
+                packed[f"{task}_{key}"] = array
     with NamedTemporaryFile(dir=path.parent, delete=False) as f:
         temporary = Path(f.name)
         try:
             np.savez_compressed(f, metadata=np.array(json.dumps(meta, separators=(",", ":"))),
-                                coefficients=coefficients, voltage=curves)
+                                coefficients=coefficients, voltage=curves, **packed)
         except BaseException:
             temporary.unlink(missing_ok=True)
             raise
@@ -81,8 +71,14 @@ def save_model(path, catalog, risk, coefficients, curves, strength, threshold, e
 def load_model(path):
     with np.load(path, allow_pickle=False) as data:
         meta = json.loads(str(data["metadata"]))
-        if meta.get("format") != 1:
+        if meta.get("format") not in (1, 2):
             raise ValueError("Unsupported FEEDER-24 model format")
+        if meta["format"] == 2:
+            meta["forests"] = {}
+            for task in ("trip", "demand"):
+                if meta["recipe"][task + "_depth"]:
+                    meta["forests"][task] = {key: data[f"{task}_{key}"] for key in
+                                            ("columns", "borders", "starts", "leaves", "affine")}
         return meta, data["coefficients"], data["voltage"]
 
 
@@ -125,7 +121,7 @@ def train(data_root, model_path, validation_path):
         fallback = nanmedian(past, axis=(0, 1))
         fallback = np.where(np.isfinite(fallback), fallback, base[d].mean(0))
         naive.append(np.where(np.isfinite(hourly), hourly, fallback))
-    plan_check = validate_planner(catalog, errors, clean[test], test_pred)
+    plan_check = validate_planner(catalog, errors, clean[test], test_pred, [data.days[i] for i in test])
     print("Refitting both models on all labeled dates.", flush=True)
     coefficients = fit_demand(data, catalog, day_count)
     curves = voltage_curves(data, catalog, day_count)

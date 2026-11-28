@@ -35,3 +35,27 @@ python -m unittest discover -s tests -v
 Training writes the deployment model and chronological validation results to `artifacts/`. Prediction loads the saved model and reads a fresh test folder. Its packaged calendar covers dates through 30 November 2026. Later dates default to ordinary days for the holiday and Ramadan features.
 
 Model choices, the classification cutoff and the scheduling replay are documented in the [model card](MODEL_CARD.md).
+
+## Run the GPU comparison
+
+From this branch, build the input bundle and launch the experiment with your signed-in Google Colab CLI.
+
+```sh
+python tools/package_colab.py --data /path/to/data
+python tools/run_colab.py
+```
+
+The launcher uses one new session. It tries L4, A100 and T4 when Colab reports a capacity limit. Use `--gpu T4` to request a specific accelerator. The launcher downloads `codex-feeder24-gpu-result.zip` beside the checkout and stops the session. A failed training run includes its log in the downloaded ZIP. The [Colab notebook](notebooks/feeder24_gpu.ipynb) accepts the same input ZIP.
+
+The search compares the published trip classifier and demand curves with CatBoost trees of depths 4, 6 and 8. It scores August and October 2025 and March 2026. Each fold fits on earlier dates and uses the preceding 28 days to select tree counts and trip thresholds. The two best demand blends and the baseline go through the station replay. Every candidate sees the same baseline-derived budget and the same observed feeder roster.
+
+The optimizer freezes the configuration with the largest mean relative gain across the three tasks that also wins at least two development months. May calibrates the frozen configuration. One June comparison determines which model ships in the results. The optimizer records the selected artifact, all three prediction CSVs, GPU model, model sizes, and five paired CPU inference timings.
+
+To test the downloaded artifact on another window, extract the result and use its model path.
+
+```sh
+unzip ../codex-feeder24-gpu-result.zip -d gpu-result
+python feeder24.py predict --test /path/to/fresh/test --model gpu-result/feeder24.npz --out fresh-run
+```
+
+On an existing GPU machine with NumPy and CatBoost installed, the same experiment runs through `python feeder24.py optimize --data /path/to/data --out gpu-result --device GPU`. A retry with matching inputs reuses the frozen recipe and any completed June confirmation.

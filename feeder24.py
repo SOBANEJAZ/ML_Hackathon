@@ -22,10 +22,21 @@ def main():
     t.add_argument("--data", type=Path, required=True, help="Folder containing train, feeders.csv and calendar.csv.")
     t.add_argument("--model", type=Path, default=root / "artifacts/feeder24.npz")
     t.add_argument("--validation", type=Path, default=root / "artifacts/validation.json")
+    o = commands.add_parser("optimize", help="Compare challengers and confirm a frozen recipe.")
+    o.add_argument("--data", type=Path, required=True)
+    o.add_argument("--out", type=Path, required=True)
+    o.add_argument("--device", choices=("GPU", "CPU"), default="GPU")
+    o.add_argument("--baseline-model", type=Path, default=root / "artifacts/feeder24.npz")
+    o.add_argument("--reference-cli", type=Path, help="Published CLI for CPU timing.")
     args = parser.parse_args()
     try:
         if args.command == "train":
             train(args.data, args.model, args.validation)
+        elif args.command == "optimize":
+            from src.optimization import optimize
+            ref = root / "reference/feeder24.py"
+            optimize(args.data, args.out, args.baseline_model, args.device,
+                     args.reference_cli or (ref if ref.is_file() else None))
         else:
             predict(args.test, args.model, args.out, args.station, args.date, args.window)
     except (OSError, ValueError, KeyError) as error:

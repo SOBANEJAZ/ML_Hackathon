@@ -1,0 +1,45 @@
+{
+  "python": "3.14.8",
+  "machine": "x86_64",
+  "numpy": "2.5.4",
+  "baseline_engine": "published",
+  "baseline": {
+    "seconds": [
+      2.032861010999113,
+      2.4804120370008604,
+      2.4306872069992096,
+      2.4915228840000054,
+      2.6120525210008054
+    ],
+    "median_seconds": 2.4804120370008604,
+    "model_bytes": 189235,
+    "model_sha256": "e99d96de0a66bbbf9980bf95d9705b28b2de640fbbb79d448c88b8084d032e7b",
+    "prediction_zip_sha256": "2098dfd885b3d6dee646f7e02c7eed0a166cb54a285e769588ef3e9e6e49ddb5",
+    "rows": {
+      "a": 2400,
+      "b": 14400,
+      "c": 14400
+    }
+  },
+  "selected": {
+    "seconds": [
+      1.923096506998263,
+      1.9351881800012052,
+      1.899708238999665,
+      1.9088172419997136,
+      2.0006946880002943
+    ],
+    "median_seconds": 1.923096506998263,
+    "model_bytes": 189235,
+    "model_sha256": "e99d96de0a66bbbf9980bf95d9705b28b2de640fbbb79d448c88b8084d032e7b",
+    "prediction_zip_sha256": "2098dfd885b3d6dee646f7e02c7eed0a166cb54a285e769588ef3e9e6e49ddb5",
+    "rows": {
+      "a": 2400,
+      "b": 14400,
+      "c": 14400
+    }
+  },
+  "purpose": "Paired CPU inference on the same incumbent weights before GPU model selection.",
+  "reference_commit": "6d722a7cd9d0d2cd44c815c3062ab67fb0556e06",
+  "implementation_commit": "2dbdc5a56eac60ae1b02a4cfd865d049a068f283"
+}

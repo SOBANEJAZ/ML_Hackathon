@@ -1,0 +1,1361 @@
+{
+  "2025-07": {
+    "dates": {
+      "fit_end": "2025-06-02",
+      "calibration": [
+        "2025-06-03",
+        "2025-06-30"
+      ],
+      "evaluation": [
+        "2025-07-01",
+        "2025-07-31"
+      ]
+    },
+    "rounds": {
+      "causes-4": 263,
+      "causes-6": 175,
+      "direct-4": 124,
+      "direct-6": 122,
+      "hourly-4": 299,
+      "hourly-6": 237,
+      "anchor-5": 650,
+      "anchor-7": 485
+    },
+    "trip": {
+      "baseline": {
+        "rows": 4836,
+        "positive": 445,
+        "auc": 0.7732112927617522,
+        "f1": 0.35313001605136435,
+        "precision": 0.2746566791510612,
+        "recall": 0.4943820224719101,
+        "alerts": 801,
+        "false_alerts": 581,
+        "missed_trips": 225,
+        "threshold": 0.12
+      },
+      "stable-cut": {
+        "rows": 4836,
+        "positive": 445,
+        "auc": 0.7732112927617522,
+        "f1": 0.35313001605136435,
+        "precision": 0.2746566791510612,
+        "recall": 0.4943820224719101,
+        "alerts": 801,
+        "false_alerts": 581,
+        "missed_trips": 225,
+        "threshold": 0.12
+      },
+      "direct-4-0.5": {
+        "rows": 4836,
+        "positive": 445,
+        "auc": 0.7747972743021349,
+        "f1": 0.36817472698907955,
+        "precision": 0.2819593787335723,
+        "recall": 0.5303370786516854,
+        "alerts": 837,
+        "false_alerts": 601,
+        "missed_trips": 209,
+        "threshold": 0.115
+      },
+      "direct-4-1.0": {
+        "rows": 4836,
+        "positive": 445,
+        "auc": 0.7666580518373896,
+        "f1": 0.36380597014925375,
+        "precision": 0.31100478468899523,
+        "recall": 0.43820224719101125,
+        "alerts": 627,
+        "false_alerts": 432,
+        "missed_trips": 250,
+        "threshold": 0.13
+      },
+      "direct-6-0.5": {
+        "rows": 4836,
+        "positive": 445,
+        "auc": 0.7731908218803016,
+        "f1": 0.36228287841191065,
+        "precision": 0.28664921465968585,
+        "recall": 0.49213483146067416,
+        "alerts": 764,
+        "false_alerts": 545,
+        "missed_trips": 226,
+        "threshold": 0.12
+      },
+      "direct-6-1.0": {
+        "rows": 4836,
+        "positive": 445,
+        "auc": 0.7642962238900304,
+        "f1": 0.35384615384615387,
+        "precision": 0.3092436974789916,
+        "recall": 0.4134831460674157,
+        "alerts": 595,
+        "false_alerts": 411,
+        "missed_trips": 261,
+        "threshold": 0.13
+      },
+      "causes-4-0.5": {
+        "rows": 4836,
+        "positive": 445,
+        "auc": 0.7788633031302536,
+        "f1": 0.37319762510602206,
+        "precision": 0.2997275204359673,
+        "recall": 0.4943820224719101,
+        "alerts": 734,
+        "false_alerts": 514,
+        "missed_trips": 225,
+        "threshold": 0.125
+      },
+      "causes-4-1.0": {
+        "rows": 4836,
+        "positive": 445,
+        "auc": 0.7743986038858851,
+        "f1": 0.36893203883495146,
+        "precision": 0.30377906976744184,
+        "recall": 0.4696629213483146,
+        "alerts": 688,
+        "false_alerts": 479,
+        "missed_trips": 236,
+        "threshold": 0.12
+      },
+      "causes-6-0.5": {
+        "rows": 4836,
+        "positive": 445,
+        "auc": 0.7752737340678968,
+        "f1": 0.37554585152838427,
+        "precision": 0.30714285714285716,
+        "recall": 0.48314606741573035,
+        "alerts": 700,
+        "false_alerts": 485,
+        "missed_trips": 230,
+        "threshold": 0.125
+      },
+      "causes-6-1.0": {
+        "rows": 4836,
+        "positive": 445,
+        "auc": 0.7677230494448553,
+        "f1": 0.35648148148148145,
+        "precision": 0.27144535840188017,
+        "recall": 0.5191011235955056,
+        "alerts": 851,
+        "false_alerts": 620,
+        "missed_trips": 214,
+        "threshold": 0.1
+      },
+      "hourly-4-0.5": {
+        "rows": 4836,
+        "positive": 445,
+        "auc": 0.7786913477260688,
+        "f1": 0.3751987281399046,
+        "precision": 0.2902829028290283,
+        "recall": 0.5303370786516854,
+        "alerts": 813,
+        "false_alerts": 577,
+        "missed_trips": 209,
+        "threshold": 0.12
+      },
+      "hourly-4-1.0": {
+        "rows": 4836,
+        "positive": 445,
+        "auc": 0.7740106806823969,
+        "f1": 0.3768595041322314,
+        "precision": 0.2980392156862745,
+        "recall": 0.5123595505617977,
+        "alerts": 765,
+        "false_alerts": 537,
+        "missed_trips": 217,
+        "threshold": 0.12
+      },
+      "hourly-6-0.5": {
+        "rows": 4836,
+        "positive": 445,
+        "auc": 0.7766524479335924,
+        "f1": 0.3631578947368421,
+        "precision": 0.29784172661870506,
+        "recall": 0.4651685393258427,
+        "alerts": 695,
+        "false_alerts": 488,
+        "missed_trips": 238,
+        "threshold": 0.125
+      },
+      "hourly-6-1.0": {
+        "rows": 4836,
+        "positive": 445,
+        "auc": 0.7680951077152194,
+        "f1": 0.3702290076335878,
+        "precision": 0.32172470978441126,
+        "recall": 0.43595505617977526,
+        "alerts": 603,
+        "false_alerts": 409,
+        "missed_trips": 251,
+        "threshold": 0.12
+      }
+    },
+    "demand": {
+      "baseline": {
+        "rows": 21572,
+        "rmse_mw": 0.4781314517401199,
+        "r2": 0.9351609637981163,
+        "station_hours": 681,
+        "station_rmse_mw": 1.7594892809125249,
+        "station_evening_18_22_hours": 10,
+        "station_evening_18_22_rmse_mw": 2.0957585269624093
+      },
+      "adaptive-0-0.5": {
+        "rows": 21572,
+        "rmse_mw": 0.4629287382846224,
+        "r2": 0.9392186684863453,
+        "station_hours": 681,
+        "station_rmse_mw": 1.4665728331617949,
+        "station_evening_18_22_hours": 10,
+        "station_evening_18_22_rmse_mw": 1.8040547222028092
+      },
+      "adaptive-0-1.0": {
+        "rows": 21572,
+        "rmse_mw": 0.4797778863155472,
+        "r2": 0.9347136515295352,
+        "station_hours": 681,
+        "station_rmse_mw": 1.348142152257563,
+        "station_evening_18_22_hours": 10,
+        "station_evening_18_22_rmse_mw": 2.005898149994547
+      },
+      "anchor-5-0.35": {
+        "rows": 21572,
+        "rmse_mw": 0.4551066439205812,
+        "r2": 0.941255355976226,
+        "station_hours": 681,
+        "station_rmse_mw": 1.5027559796745742,
+        "station_evening_18_22_hours": 10,
+        "station_evening_18_22_rmse_mw": 1.9735270852678417
+      },
+      "anchor-5-0.7": {
+        "rows": 21572,
+        "rmse_mw": 0.4650675119678471,
+        "r2": 0.938655740321487,
+        "station_hours": 681,
+        "station_rmse_mw": 1.3639488347862458,
+        "station_evening_18_22_hours": 10,
+        "station_evening_18_22_rmse_mw": 2.070953012895866
+      },
+      "anchor-5-1.0": {
+        "rows": 21572,
+        "rmse_mw": 0.4985395738726322,
+        "r2": 0.9295077778116885,
+        "station_hours": 681,
+        "station_rmse_mw": 1.3671777098960418,
+        "station_evening_18_22_hours": 10,
+        "station_evening_18_22_rmse_mw": 2.3099999080604148
+      },
+      "anchor-7-0.35": {
+        "rows": 21572,
+        "rmse_mw": 0.45529964109104376,
+        "r2": 0.941205521704692,
+        "station_hours": 681,
+        "station_rmse_mw": 1.509605616488227,
+        "station_evening_18_22_hours": 10,
+        "station_evening_18_22_rmse_mw": 1.9918852704215986
+      },
+      "anchor-7-0.7": {
+        "rows": 21572,
+        "rmse_mw": 0.46725382188744724,
+        "r2": 0.9380776186196224,
+        "station_hours": 681,
+        "station_rmse_mw": 1.3780941527315502,
+        "station_evening_18_22_hours": 10,
+        "station_evening_18_22_rmse_mw": 2.128422680605785
+      },
+      "anchor-7-1.0": {
+        "rows": 21572,
+        "rmse_mw": 0.5035069577404859,
+        "r2": 0.9280960286553962,
+        "station_hours": 681,
+        "station_rmse_mw": 1.3861991697262421,
+        "station_evening_18_22_hours": 10,
+        "station_evening_18_22_rmse_mw": 2.4079245047941202
+      }
+    },
+    "plan": {
+      "baseline": {
+        "by_supply": {
+          "0.95": {
+            "plan_cost": 7399.186472000003,
+            "no_shed_cost": 38836.413904999994,
+            "plan_breaker_hours": 44,
+            "no_shed_breaker_hours": 660,
+            "long_shed_feeder_hours": 0,
+            "excess_shed_feeder_hours": 26,
+            "complete_station_hours": 681,
+            "total_station_hours": 3720
+          },
+          "1.0": {
+            "plan_cost": 6716.476337000002,
+            "no_shed_cost": 36929.80974199998,
+            "plan_breaker_hours": 53,
+            "no_shed_breaker_hours": 619,
+            "long_shed_feeder_hours": 0,
+            "excess_shed_feeder_hours": 10,
+            "complete_station_hours": 681,
+            "total_station_hours": 3720
+          },
+          "1.05": {
+            "plan_cost": 5093.739232999999,
+            "no_shed_cost": 31425.259775999995,
+            "plan_breaker_hours": 37,
+            "no_shed_breaker_hours": 512,
+            "long_shed_feeder_hours": 0,
+            "excess_shed_feeder_hours": 5,
+            "complete_station_hours": 681,
+            "total_station_hours": 3720
+          }
+        },
+        "mean_cost": 6403.134014000002
+      },
+      "beam16": {
+        "by_supply": {
+          "0.95": {
+            "plan_cost": 7653.688389000001,
+            "no_shed_cost": 38836.413904999994,
+            "plan_breaker_hours": 48,
+            "no_shed_breaker_hours": 660,
+            "long_shed_feeder_hours": 0,
+            "excess_shed_feeder_hours": 27,
+            "complete_station_hours": 681,
+            "total_station_hours": 3720
+          },
+          "1.0": {
+            "plan_cost": 6953.280282000004,
+            "no_shed_cost": 36929.80974199998,
+            "plan_breaker_hours": 54,
+            "no_shed_breaker_hours": 619,
+            "long_shed_feeder_hours": 0,
+            "excess_shed_feeder_hours": 10,
+            "complete_station_hours": 681,
+            "total_station_hours": 3720
+          },
+          "1.05": {
+            "plan_cost": 5105.223899,
+            "no_shed_cost": 31425.259775999995,
+            "plan_breaker_hours": 36,
+            "no_shed_breaker_hours": 512,
+            "long_shed_feeder_hours": 0,
+            "excess_shed_feeder_hours": 7,
+            "complete_station_hours": 681,
+            "total_station_hours": 3720
+          }
+        },
+        "mean_cost": 6570.730856666669
+      },
+      "refine8": {
+        "by_supply": {
+          "0.95": {
+            "plan_cost": 11025.699039999996,
+            "no_shed_cost": 38836.413904999994,
+            "plan_breaker_hours": 126,
+            "no_shed_breaker_hours": 660,
+            "long_shed_feeder_hours": 1,
+            "excess_shed_feeder_hours": 19,
+            "complete_station_hours": 681,
+            "total_station_hours": 3720
+          },
+          "1.0": {
+            "plan_cost": 7425.186576000006,
+            "no_shed_cost": 36929.80974199998,
+            "plan_breaker_hours": 69,
+            "no_shed_breaker_hours": 619,
+            "long_shed_feeder_hours": 0,
+            "excess_shed_feeder_hours": 12,
+            "complete_station_hours": 681,
+            "total_station_hours": 3720
+          },
+          "1.05": {
+            "plan_cost": 5157.038131000002,
+            "no_shed_cost": 31425.259775999995,
+            "plan_breaker_hours": 38,
+            "no_shed_breaker_hours": 512,
+            "long_shed_feeder_hours": 0,
+            "excess_shed_feeder_hours": 3,
+            "complete_station_hours": 681,
+            "total_station_hours": 3720
+          }
+        },
+        "mean_cost": 7869.307915666668
+      },
+      "refine8-margin": {
+        "by_supply": {
+          "0.95": {
+            "plan_cost": 11160.964632999996,
+            "no_shed_cost": 38836.413904999994,
+            "plan_breaker_hours": 127,
+            "no_shed_breaker_hours": 660,
+            "long_shed_feeder_hours": 1,
+            "excess_shed_feeder_hours": 18,
+            "complete_station_hours": 681,
+            "total_station_hours": 3720
+          },
+          "1.0": {
+            "plan_cost": 8433.271038000006,
+            "no_shed_cost": 36929.80974199998,
+            "plan_breaker_hours": 85,
+            "no_shed_breaker_hours": 619,
+            "long_shed_feeder_hours": 0,
+            "excess_shed_feeder_hours": 10,
+            "complete_station_hours": 681,
+            "total_station_hours": 3720
+          },
+          "1.05": {
+            "plan_cost": 5145.832978000003,
+            "no_shed_cost": 31425.259775999995,
+            "plan_breaker_hours": 35,
+            "no_shed_breaker_hours": 512,
+            "long_shed_feeder_hours": 0,
+            "excess_shed_feeder_hours": 5,
+            "complete_station_hours": 681,
+            "total_station_hours": 3720
+          }
+        },
+        "mean_cost": 8246.689549666668
+      },
+      "refine16": {
+        "by_supply": {
+          "0.95": {
+            "plan_cost": 11222.535999999993,
+            "no_shed_cost": 38836.413904999994,
+            "plan_breaker_hours": 130,
+            "no_shed_breaker_hours": 660,
+            "long_shed_feeder_hours": 0,
+            "excess_shed_feeder_hours": 16,
+            "complete_station_hours": 681,
+            "total_station_hours": 3720
+          },
+          "1.0": {
+            "plan_cost": 7721.020699000004,
+            "no_shed_cost": 36929.80974199998,
+            "plan_breaker_hours": 71,
+            "no_shed_breaker_hours": 619,
+            "long_shed_feeder_hours": 0,
+            "excess_shed_feeder_hours": 11,
+            "complete_station_hours": 681,
+            "total_station_hours": 3720
+          },
+          "1.05": {
+            "plan_cost": 5548.097449000002,
+            "no_shed_cost": 31425.259775999995,
+            "plan_breaker_hours": 45,
+            "no_shed_breaker_hours": 512,
+            "long_shed_feeder_hours": 0,
+            "excess_shed_feeder_hours": 5,
+            "complete_station_hours": 681,
+            "total_station_hours": 3720
+          }
+        },
+        "mean_cost": 8163.884716
+      }
+    }
+  },
+  "2025-09": {
+    "dates": {
+      "fit_end": "2025-08-03",
+      "calibration": [
+        "2025-08-04",
+        "2025-08-31"
+      ],
+      "evaluation": [
+        "2025-09-01",
+        "2025-09-30"
+      ]
+    },
+    "rounds": {
+      "causes-4": 591,
+      "causes-6": 195,
+      "direct-4": 270,
+      "direct-6": 302,
+      "hourly-4": 296,
+      "hourly-6": 324,
+      "anchor-5": 645,
+      "anchor-7": 487
+    },
+    "trip": {
+      "baseline": {
+        "rows": 4680,
+        "positive": 235,
+        "auc": 0.72456022784386,
+        "f1": 0.21073558648111332,
+        "precision": 0.19776119402985073,
+        "recall": 0.225531914893617,
+        "alerts": 268,
+        "false_alerts": 215,
+        "missed_trips": 182,
+        "threshold": 0.125
+      },
+      "stable-cut": {
+        "rows": 4680,
+        "positive": 235,
+        "auc": 0.72456022784386,
+        "f1": 0.21073558648111332,
+        "precision": 0.19776119402985073,
+        "recall": 0.225531914893617,
+        "alerts": 268,
+        "false_alerts": 215,
+        "missed_trips": 182,
+        "threshold": 0.125
+      },
+      "direct-4-0.5": {
+        "rows": 4680,
+        "positive": 235,
+        "auc": 0.7233123519134577,
+        "f1": 0.21906693711967545,
+        "precision": 0.20930232558139536,
+        "recall": 0.2297872340425532,
+        "alerts": 258,
+        "false_alerts": 204,
+        "missed_trips": 181,
+        "threshold": 0.12
+      },
+      "direct-4-1.0": {
+        "rows": 4680,
+        "positive": 235,
+        "auc": 0.7159189143910203,
+        "f1": 0.2136150234741784,
+        "precision": 0.14748784440842788,
+        "recall": 0.3872340425531915,
+        "alerts": 617,
+        "false_alerts": 526,
+        "missed_trips": 144,
+        "threshold": 0.075
+      },
+      "direct-6-0.5": {
+        "rows": 4680,
+        "positive": 235,
+        "auc": 0.7204853648613072,
+        "f1": 0.2153209109730849,
+        "precision": 0.20967741935483872,
+        "recall": 0.22127659574468084,
+        "alerts": 248,
+        "false_alerts": 196,
+        "missed_trips": 183,
+        "threshold": 0.12
+      },
+      "direct-6-1.0": {
+        "rows": 4680,
+        "positive": 235,
+        "auc": 0.7076619677859417,
+        "f1": 0.2188679245283019,
+        "precision": 0.19661016949152543,
+        "recall": 0.24680851063829787,
+        "alerts": 295,
+        "false_alerts": 237,
+        "missed_trips": 177,
+        "threshold": 0.105
+      },
+      "causes-4-0.5": {
+        "rows": 4680,
+        "positive": 235,
+        "auc": 0.7199875547471459,
+        "f1": 0.2177121771217712,
+        "precision": 0.19218241042345277,
+        "recall": 0.251063829787234,
+        "alerts": 307,
+        "false_alerts": 248,
+        "missed_trips": 176,
+        "threshold": 0.105
+      },
+      "causes-4-1.0": {
+        "rows": 4680,
+        "positive": 235,
+        "auc": 0.706551468300505,
+        "f1": 0.19887429643527205,
+        "precision": 0.17785234899328858,
+        "recall": 0.225531914893617,
+        "alerts": 298,
+        "false_alerts": 245,
+        "missed_trips": 182,
+        "threshold": 0.105
+      },
+      "causes-6-0.5": {
+        "rows": 4680,
+        "positive": 235,
+        "auc": 0.7220352775052055,
+        "f1": 0.22099447513812154,
+        "precision": 0.19480519480519481,
+        "recall": 0.2553191489361702,
+        "alerts": 308,
+        "false_alerts": 248,
+        "missed_trips": 175,
+        "threshold": 0.1
+      },
+      "causes-6-1.0": {
+        "rows": 4680,
+        "positive": 235,
+        "auc": 0.7069382284661225,
+        "f1": 0.2007042253521127,
+        "precision": 0.17117117117117117,
+        "recall": 0.2425531914893617,
+        "alerts": 333,
+        "false_alerts": 276,
+        "missed_trips": 178,
+        "threshold": 0.09
+      },
+      "hourly-4-0.5": {
+        "rows": 4680,
+        "positive": 235,
+        "auc": 0.7296268817461647,
+        "f1": 0.20833333333333334,
+        "precision": 0.18771331058020477,
+        "recall": 0.23404255319148937,
+        "alerts": 293,
+        "false_alerts": 238,
+        "missed_trips": 180,
+        "threshold": 0.105
+      },
+      "hourly-4-1.0": {
+        "rows": 4680,
+        "positive": 235,
+        "auc": 0.7182614939090061,
+        "f1": 0.2041958041958042,
+        "precision": 0.15208333333333332,
+        "recall": 0.31063829787234043,
+        "alerts": 480,
+        "false_alerts": 407,
+        "missed_trips": 162,
+        "threshold": 0.08
+      },
+      "hourly-6-0.5": {
+        "rows": 4680,
+        "positive": 235,
+        "auc": 0.7262053945384487,
+        "f1": 0.21122112211221122,
+        "precision": 0.1725067385444744,
+        "recall": 0.2723404255319149,
+        "alerts": 371,
+        "false_alerts": 307,
+        "missed_trips": 171,
+        "threshold": 0.095
+      },
+      "hourly-6-1.0": {
+        "rows": 4680,
+        "positive": 235,
+        "auc": 0.7166407390565541,
+        "f1": 0.20066889632107024,
+        "precision": 0.1652892561983471,
+        "recall": 0.2553191489361702,
+        "alerts": 363,
+        "false_alerts": 303,
+        "missed_trips": 175,
+        "threshold": 0.09
+      }
+    },
+    "demand": {
+      "baseline": {
+        "rows": 21694,
+        "rmse_mw": 0.3651310092145185,
+        "r2": 0.9455668249342298,
+        "station_hours": 742,
+        "station_rmse_mw": 0.9111551069836479,
+        "station_evening_18_22_hours": 22,
+        "station_evening_18_22_rmse_mw": 1.877570667412883
+      },
+      "adaptive-0-0.5": {
+        "rows": 21694,
+        "rmse_mw": 0.3572247118963539,
+        "r2": 0.9478986206018898,
+        "station_hours": 742,
+        "station_rmse_mw": 0.8586370992867388,
+        "station_evening_18_22_hours": 22,
+        "station_evening_18_22_rmse_mw": 1.7011277398207483
+      },
+      "adaptive-0-1.0": {
+        "rows": 21694,
+        "rmse_mw": 0.3584386204676213,
+        "r2": 0.94754392077502,
+        "station_hours": 742,
+        "station_rmse_mw": 0.8345188979843824,
+        "station_evening_18_22_hours": 22,
+        "station_evening_18_22_rmse_mw": 1.5769430120530024
+      },
+      "anchor-5-0.35": {
+        "rows": 21694,
+        "rmse_mw": 0.34148329833932106,
+        "r2": 0.9523892341598034,
+        "station_hours": 742,
+        "station_rmse_mw": 0.8296416980896806,
+        "station_evening_18_22_hours": 22,
+        "station_evening_18_22_rmse_mw": 1.485903347409313
+      },
+      "anchor-5-0.7": {
+        "rows": 21694,
+        "rmse_mw": 0.3416840933983926,
+        "r2": 0.9523332266345859,
+        "station_hours": 742,
+        "station_rmse_mw": 0.8911541951075825,
+        "station_evening_18_22_hours": 22,
+        "station_evening_18_22_rmse_mw": 1.346072571207933
+      },
+      "anchor-5-1.0": {
+        "rows": 21694,
+        "rmse_mw": 0.36093548790237323,
+        "r2": 0.9468105619541779,
+        "station_hours": 742,
+        "station_rmse_mw": 1.0402271513583976,
+        "station_evening_18_22_hours": 22,
+        "station_evening_18_22_rmse_mw": 1.4851992211420082
+      },
+      "anchor-7-0.35": {
+        "rows": 21694,
+        "rmse_mw": 0.34138861168330337,
+        "r2": 0.9524156335721617,
+        "station_hours": 742,
+        "station_rmse_mw": 0.8344278041117607,
+        "station_evening_18_22_hours": 22,
+        "station_evening_18_22_rmse_mw": 1.4485024807936169
+      },
+      "anchor-7-0.7": {
+        "rows": 21694,
+        "rmse_mw": 0.3406397523347221,
+        "r2": 0.952624163755173,
+        "station_hours": 742,
+        "station_rmse_mw": 0.9086400616462464,
+        "station_evening_18_22_hours": 22,
+        "station_evening_18_22_rmse_mw": 1.3087326278403564
+      },
+      "anchor-7-1.0": {
+        "rows": 21694,
+        "rmse_mw": 0.35852790607950635,
+        "r2": 0.9475177843254703,
+        "station_hours": 742,
+        "station_rmse_mw": 1.0705429607432024,
+        "station_evening_18_22_hours": 22,
+        "station_evening_18_22_rmse_mw": 1.487142186515698
+      }
+    },
+    "plan": {
+      "baseline": {
+        "by_supply": {
+          "0.95": {
+            "plan_cost": 5783.49477,
+            "no_shed_cost": 32111.14404599999,
+            "plan_breaker_hours": 26,
+            "no_shed_breaker_hours": 689,
+            "long_shed_feeder_hours": 0,
+            "excess_shed_feeder_hours": 46,
+            "complete_station_hours": 742,
+            "total_station_hours": 3600
+          },
+          "1.0": {
+            "plan_cost": 4365.534231999999,
+            "no_shed_cost": 25633.254254999993,
+            "plan_breaker_hours": 24,
+            "no_shed_breaker_hours": 521,
+            "long_shed_feeder_hours": 0,
+            "excess_shed_feeder_hours": 16,
+            "complete_station_hours": 742,
+            "total_station_hours": 3600
+          },
+          "1.05": {
+            "plan_cost": 3193.5084859999974,
+            "no_shed_cost": 17445.58861399999,
+            "plan_breaker_hours": 14,
+            "no_shed_breaker_hours": 327,
+            "long_shed_feeder_hours": 1,
+            "excess_shed_feeder_hours": 6,
+            "complete_station_hours": 742,
+            "total_station_hours": 3600
+          }
+        },
+        "mean_cost": 4447.5124959999985
+      },
+      "beam16": {
+        "by_supply": {
+          "0.95": {
+            "plan_cost": 5891.518384999999,
+            "no_shed_cost": 32111.14404599999,
+            "plan_breaker_hours": 25,
+            "no_shed_breaker_hours": 689,
+            "long_shed_feeder_hours": 1,
+            "excess_shed_feeder_hours": 52,
+            "complete_station_hours": 742,
+            "total_station_hours": 3600
+          },
+          "1.0": {
+            "plan_cost": 4424.964035000002,
+            "no_shed_cost": 25633.254254999993,
+            "plan_breaker_hours": 23,
+            "no_shed_breaker_hours": 521,
+            "long_shed_feeder_hours": 1,
+            "excess_shed_feeder_hours": 21,
+            "complete_station_hours": 742,
+            "total_station_hours": 3600
+          },
+          "1.05": {
+            "plan_cost": 3497.120727,
+            "no_shed_cost": 17445.58861399999,
+            "plan_breaker_hours": 17,
+            "no_shed_breaker_hours": 327,
+            "long_shed_feeder_hours": 1,
+            "excess_shed_feeder_hours": 7,
+            "complete_station_hours": 742,
+            "total_station_hours": 3600
+          }
+        },
+        "mean_cost": 4604.534382333333
+      },
+      "refine8": {
+        "by_supply": {
+          "0.95": {
+            "plan_cost": 6334.6864669999995,
+            "no_shed_cost": 32111.14404599999,
+            "plan_breaker_hours": 52,
+            "no_shed_breaker_hours": 689,
+            "long_shed_feeder_hours": 2,
+            "excess_shed_feeder_hours": 37,
+            "complete_station_hours": 742,
+            "total_station_hours": 3600
+          },
+          "1.0": {
+            "plan_cost": 4488.412483000003,
+            "no_shed_cost": 25633.254254999993,
+            "plan_breaker_hours": 28,
+            "no_shed_breaker_hours": 521,
+            "long_shed_feeder_hours": 0,
+            "excess_shed_feeder_hours": 19,
+            "complete_station_hours": 742,
+            "total_station_hours": 3600
+          },
+          "1.05": {
+            "plan_cost": 3602.619898,
+            "no_shed_cost": 17445.58861399999,
+            "plan_breaker_hours": 23,
+            "no_shed_breaker_hours": 327,
+            "long_shed_feeder_hours": 1,
+            "excess_shed_feeder_hours": 4,
+            "complete_station_hours": 742,
+            "total_station_hours": 3600
+          }
+        },
+        "mean_cost": 4808.572949333335
+      },
+      "refine8-margin": {
+        "by_supply": {
+          "0.95": {
+            "plan_cost": 6304.658050000001,
+            "no_shed_cost": 32111.14404599999,
+            "plan_breaker_hours": 44,
+            "no_shed_breaker_hours": 689,
+            "long_shed_feeder_hours": 2,
+            "excess_shed_feeder_hours": 42,
+            "complete_station_hours": 742,
+            "total_station_hours": 3600
+          },
+          "1.0": {
+            "plan_cost": 4740.519622999999,
+            "no_shed_cost": 25633.254254999993,
+            "plan_breaker_hours": 31,
+            "no_shed_breaker_hours": 521,
+            "long_shed_feeder_hours": 1,
+            "excess_shed_feeder_hours": 22,
+            "complete_station_hours": 742,
+            "total_station_hours": 3600
+          },
+          "1.05": {
+            "plan_cost": 3628.579102,
+            "no_shed_cost": 17445.58861399999,
+            "plan_breaker_hours": 23,
+            "no_shed_breaker_hours": 327,
+            "long_shed_feeder_hours": 0,
+            "excess_shed_feeder_hours": 6,
+            "complete_station_hours": 742,
+            "total_station_hours": 3600
+          }
+        },
+        "mean_cost": 4891.252258333333
+      },
+      "refine16": {
+        "by_supply": {
+          "0.95": {
+            "plan_cost": 6062.424884000001,
+            "no_shed_cost": 32111.14404599999,
+            "plan_breaker_hours": 43,
+            "no_shed_breaker_hours": 689,
+            "long_shed_feeder_hours": 2,
+            "excess_shed_feeder_hours": 45,
+            "complete_station_hours": 742,
+            "total_station_hours": 3600
+          },
+          "1.0": {
+            "plan_cost": 4464.351316000001,
+            "no_shed_cost": 25633.254254999993,
+            "plan_breaker_hours": 26,
+            "no_shed_breaker_hours": 521,
+            "long_shed_feeder_hours": 1,
+            "excess_shed_feeder_hours": 21,
+            "complete_station_hours": 742,
+            "total_station_hours": 3600
+          },
+          "1.05": {
+            "plan_cost": 3531.622587999999,
+            "no_shed_cost": 17445.58861399999,
+            "plan_breaker_hours": 19,
+            "no_shed_breaker_hours": 327,
+            "long_shed_feeder_hours": 2,
+            "excess_shed_feeder_hours": 3,
+            "complete_station_hours": 742,
+            "total_station_hours": 3600
+          }
+        },
+        "mean_cost": 4686.132929333334
+      }
+    }
+  },
+  "2025-11": {
+    "dates": {
+      "fit_end": "2025-10-03",
+      "calibration": [
+        "2025-10-04",
+        "2025-10-31"
+      ],
+      "evaluation": [
+        "2025-11-01",
+        "2025-11-30"
+      ]
+    },
+    "rounds": {
+      "causes-4": 536,
+      "causes-6": 278,
+      "direct-4": 227,
+      "direct-6": 215,
+      "hourly-4": 622,
+      "hourly-6": 411,
+      "anchor-5": 647,
+      "anchor-7": 495
+    },
+    "trip": {
+      "baseline": {
+        "rows": 4680,
+        "positive": 163,
+        "auc": 0.7209661931544228,
+        "f1": 0.1111111111111111,
+        "precision": 0.22641509433962265,
+        "recall": 0.0736196319018405,
+        "alerts": 53,
+        "false_alerts": 41,
+        "missed_trips": 151,
+        "threshold": 0.185
+      },
+      "stable-cut": {
+        "rows": 4680,
+        "positive": 163,
+        "auc": 0.7209661931544228,
+        "f1": 0.11926605504587157,
+        "precision": 0.23636363636363636,
+        "recall": 0.07975460122699386,
+        "alerts": 55,
+        "false_alerts": 42,
+        "missed_trips": 150,
+        "threshold": 0.18
+      },
+      "direct-4-0.5": {
+        "rows": 4680,
+        "positive": 163,
+        "auc": 0.7228248837724153,
+        "f1": 0.15492957746478872,
+        "precision": 0.18181818181818182,
+        "recall": 0.13496932515337423,
+        "alerts": 121,
+        "false_alerts": 99,
+        "missed_trips": 141,
+        "threshold": 0.145
+      },
+      "direct-4-1.0": {
+        "rows": 4680,
+        "positive": 163,
+        "auc": 0.7206449799054968,
+        "f1": 0.1553398058252427,
+        "precision": 0.1643835616438356,
+        "recall": 0.147239263803681,
+        "alerts": 146,
+        "false_alerts": 122,
+        "missed_trips": 139,
+        "threshold": 0.13
+      },
+      "direct-6-0.5": {
+        "rows": 4680,
+        "positive": 163,
+        "auc": 0.7238095755503069,
+        "f1": 0.1769041769041769,
+        "precision": 0.14754098360655737,
+        "recall": 0.22085889570552147,
+        "alerts": 244,
+        "false_alerts": 208,
+        "missed_trips": 127,
+        "threshold": 0.1
+      },
+      "direct-6-1.0": {
+        "rows": 4680,
+        "positive": 163,
+        "auc": 0.7205322496743726,
+        "f1": 0.19144602851323828,
+        "precision": 0.14329268292682926,
+        "recall": 0.2883435582822086,
+        "alerts": 328,
+        "false_alerts": 281,
+        "missed_trips": 116,
+        "threshold": 0.09
+      },
+      "causes-4-0.5": {
+        "rows": 4680,
+        "positive": 163,
+        "auc": 0.7257776009105343,
+        "f1": 0.1645021645021645,
+        "precision": 0.12709030100334448,
+        "recall": 0.2331288343558282,
+        "alerts": 299,
+        "false_alerts": 261,
+        "missed_trips": 125,
+        "threshold": 0.09
+      },
+      "causes-4-1.0": {
+        "rows": 4680,
+        "positive": 163,
+        "auc": 0.724456076634826,
+        "f1": 0.1876675603217158,
+        "precision": 0.16666666666666666,
+        "recall": 0.2147239263803681,
+        "alerts": 210,
+        "false_alerts": 175,
+        "missed_trips": 128,
+        "threshold": 0.11
+      },
+      "causes-6-0.5": {
+        "rows": 4680,
+        "positive": 163,
+        "auc": 0.7290630759598028,
+        "f1": 0.15319148936170213,
+        "precision": 0.25,
+        "recall": 0.11042944785276074,
+        "alerts": 72,
+        "false_alerts": 54,
+        "missed_trips": 145,
+        "threshold": 0.16
+      },
+      "causes-6-1.0": {
+        "rows": 4680,
+        "positive": 163,
+        "auc": 0.7309699825200232,
+        "f1": 0.13765182186234817,
+        "precision": 0.20238095238095238,
+        "recall": 0.10429447852760736,
+        "alerts": 84,
+        "false_alerts": 67,
+        "missed_trips": 146,
+        "threshold": 0.15
+      },
+      "hourly-4-0.5": {
+        "rows": 4680,
+        "positive": 163,
+        "auc": 0.7194280366875784,
+        "f1": 0.13274336283185842,
+        "precision": 0.23809523809523808,
+        "recall": 0.09202453987730061,
+        "alerts": 63,
+        "false_alerts": 48,
+        "missed_trips": 148,
+        "threshold": 0.155
+      },
+      "hourly-4-1.0": {
+        "rows": 4680,
+        "positive": 163,
+        "auc": 0.7123301067134248,
+        "f1": 0.1411764705882353,
+        "precision": 0.1956521739130435,
+        "recall": 0.11042944785276074,
+        "alerts": 92,
+        "false_alerts": 74,
+        "missed_trips": 145,
+        "threshold": 0.135
+      },
+      "hourly-6-0.5": {
+        "rows": 4680,
+        "positive": 163,
+        "auc": 0.7189811903497489,
+        "f1": 0.16707616707616707,
+        "precision": 0.13934426229508196,
+        "recall": 0.2085889570552147,
+        "alerts": 244,
+        "false_alerts": 210,
+        "missed_trips": 129,
+        "threshold": 0.1
+      },
+      "hourly-6-1.0": {
+        "rows": 4680,
+        "positive": 163,
+        "auc": 0.7148414102959373,
+        "f1": 0.16727272727272727,
+        "precision": 0.20535714285714285,
+        "recall": 0.1411042944785276,
+        "alerts": 112,
+        "false_alerts": 89,
+        "missed_trips": 140,
+        "threshold": 0.14
+      }
+    },
+    "demand": {
+      "baseline": {
+        "rows": 25128,
+        "rmse_mw": 0.3715798075250124,
+        "r2": 0.9357367627133975,
+        "station_hours": 1621,
+        "station_rmse_mw": 1.6624378463364395,
+        "station_evening_18_22_hours": 210,
+        "station_evening_18_22_rmse_mw": 2.842802619595871
+      },
+      "adaptive-0-0.5": {
+        "rows": 25128,
+        "rmse_mw": 0.3572902959309218,
+        "r2": 0.94058435304557,
+        "station_hours": 1621,
+        "station_rmse_mw": 1.494706443545791,
+        "station_evening_18_22_hours": 210,
+        "station_evening_18_22_rmse_mw": 2.405755440792117
+      },
+      "adaptive-0-1.0": {
+        "rows": 25128,
+        "rmse_mw": 0.3762904864803464,
+        "r2": 0.9340970484341216,
+        "station_hours": 1621,
+        "station_rmse_mw": 1.5339944481472307,
+        "station_evening_18_22_hours": 210,
+        "station_evening_18_22_rmse_mw": 2.2853911510852303
+      },
+      "anchor-5-0.35": {
+        "rows": 25128,
+        "rmse_mw": 0.32939168641851785,
+        "r2": 0.9495008979104453,
+        "station_hours": 1621,
+        "station_rmse_mw": 1.4159540330931828,
+        "station_evening_18_22_hours": 210,
+        "station_evening_18_22_rmse_mw": 2.269512402934855
+      },
+      "anchor-5-0.7": {
+        "rows": 25128,
+        "rmse_mw": 0.3107999438254183,
+        "r2": 0.9550406263826315,
+        "station_hours": 1621,
+        "station_rmse_mw": 1.278656035028069,
+        "station_evening_18_22_hours": 210,
+        "station_evening_18_22_rmse_mw": 1.8616375902418607
+      },
+      "anchor-5-1.0": {
+        "rows": 25128,
+        "rmse_mw": 0.3169524290547393,
+        "r2": 0.9532430087002278,
+        "station_hours": 1621,
+        "station_rmse_mw": 1.2756602814771292,
+        "station_evening_18_22_hours": 210,
+        "station_evening_18_22_rmse_mw": 1.735802139096139
+      },
+      "anchor-7-0.35": {
+        "rows": 25128,
+        "rmse_mw": 0.325373085295504,
+        "r2": 0.950725566544619,
+        "station_hours": 1621,
+        "station_rmse_mw": 1.3793875637712962,
+        "station_evening_18_22_hours": 210,
+        "station_evening_18_22_rmse_mw": 2.2033487917782013
+      },
+      "anchor-7-0.7": {
+        "rows": 25128,
+        "rmse_mw": 0.3033150833946485,
+        "r2": 0.9571800255367593,
+        "station_hours": 1621,
+        "station_rmse_mw": 1.2061188492948127,
+        "station_evening_18_22_hours": 210,
+        "station_evening_18_22_rmse_mw": 1.7419010920738855
+      },
+      "anchor-7-1.0": {
+        "rows": 25128,
+        "rmse_mw": 0.3077461981329241,
+        "r2": 0.9559197771478962,
+        "station_hours": 1621,
+        "station_rmse_mw": 1.1829833112064858,
+        "station_evening_18_22_hours": 210,
+        "station_evening_18_22_rmse_mw": 1.6102893562482579
+      }
+    },
+    "plan": {
+      "baseline": {
+        "by_supply": {
+          "0.95": {
+            "plan_cost": 29033.044162999988,
+            "no_shed_cost": 80986.71654500005,
+            "plan_breaker_hours": 222,
+            "no_shed_breaker_hours": 1595,
+            "long_shed_feeder_hours": 5,
+            "excess_shed_feeder_hours": 316,
+            "complete_station_hours": 1621,
+            "total_station_hours": 3600
+          },
+          "1.0": {
+            "plan_cost": 23987.618745000003,
+            "no_shed_cost": 75695.09038399998,
+            "plan_breaker_hours": 190,
+            "no_shed_breaker_hours": 1464,
+            "long_shed_feeder_hours": 2,
+            "excess_shed_feeder_hours": 206,
+            "complete_station_hours": 1621,
+            "total_station_hours": 3600
+          },
+          "1.05": {
+            "plan_cost": 19817.070905,
+            "no_shed_cost": 60640.76235100003,
+            "plan_breaker_hours": 176,
+            "no_shed_breaker_hours": 1108,
+            "long_shed_feeder_hours": 7,
+            "excess_shed_feeder_hours": 59,
+            "complete_station_hours": 1621,
+            "total_station_hours": 3600
+          }
+        },
+        "mean_cost": 24279.244604333333
+      },
+      "beam16": {
+        "by_supply": {
+          "0.95": {
+            "plan_cost": 29347.071817000007,
+            "no_shed_cost": 80986.71654500005,
+            "plan_breaker_hours": 219,
+            "no_shed_breaker_hours": 1595,
+            "long_shed_feeder_hours": 17,
+            "excess_shed_feeder_hours": 333,
+            "complete_station_hours": 1621,
+            "total_station_hours": 3600
+          },
+          "1.0": {
+            "plan_cost": 24127.992335000003,
+            "no_shed_cost": 75695.09038399998,
+            "plan_breaker_hours": 183,
+            "no_shed_breaker_hours": 1464,
+            "long_shed_feeder_hours": 13,
+            "excess_shed_feeder_hours": 222,
+            "complete_station_hours": 1621,
+            "total_station_hours": 3600
+          },
+          "1.05": {
+            "plan_cost": 19984.703805999998,
+            "no_shed_cost": 60640.76235100003,
+            "plan_breaker_hours": 177,
+            "no_shed_breaker_hours": 1108,
+            "long_shed_feeder_hours": 11,
+            "excess_shed_feeder_hours": 67,
+            "complete_station_hours": 1621,
+            "total_station_hours": 3600
+          }
+        },
+        "mean_cost": 24486.589319333336
+      },
+      "refine8": {
+        "by_supply": {
+          "0.95": {
+            "plan_cost": 28484.303680000005,
+            "no_shed_cost": 80986.71654500005,
+            "plan_breaker_hours": 262,
+            "no_shed_breaker_hours": 1595,
+            "long_shed_feeder_hours": 8,
+            "excess_shed_feeder_hours": 198,
+            "complete_station_hours": 1621,
+            "total_station_hours": 3600
+          },
+          "1.0": {
+            "plan_cost": 23458.31509099999,
+            "no_shed_cost": 75695.09038399998,
+            "plan_breaker_hours": 215,
+            "no_shed_breaker_hours": 1464,
+            "long_shed_feeder_hours": 7,
+            "excess_shed_feeder_hours": 112,
+            "complete_station_hours": 1621,
+            "total_station_hours": 3600
+          },
+          "1.05": {
+            "plan_cost": 19055.131796999987,
+            "no_shed_cost": 60640.76235100003,
+            "plan_breaker_hours": 179,
+            "no_shed_breaker_hours": 1108,
+            "long_shed_feeder_hours": 9,
+            "excess_shed_feeder_hours": 28,
+            "complete_station_hours": 1621,
+            "total_station_hours": 3600
+          }
+        },
+        "mean_cost": 23665.916855999996
+      },
+      "refine8-margin": {
+        "by_supply": {
+          "0.95": {
+            "plan_cost": 28703.75653699999,
+            "no_shed_cost": 80986.71654500005,
+            "plan_breaker_hours": 268,
+            "no_shed_breaker_hours": 1595,
+            "long_shed_feeder_hours": 10,
+            "excess_shed_feeder_hours": 204,
+            "complete_station_hours": 1621,
+            "total_station_hours": 3600
+          },
+          "1.0": {
+            "plan_cost": 23385.86690299999,
+            "no_shed_cost": 75695.09038399998,
+            "plan_breaker_hours": 215,
+            "no_shed_breaker_hours": 1464,
+            "long_shed_feeder_hours": 6,
+            "excess_shed_feeder_hours": 110,
+            "complete_station_hours": 1621,
+            "total_station_hours": 3600
+          },
+          "1.05": {
+            "plan_cost": 19148.610646999994,
+            "no_shed_cost": 60640.76235100003,
+            "plan_breaker_hours": 177,
+            "no_shed_breaker_hours": 1108,
+            "long_shed_feeder_hours": 11,
+            "excess_shed_feeder_hours": 32,
+            "complete_station_hours": 1621,
+            "total_station_hours": 3600
+          }
+        },
+        "mean_cost": 23746.078028999993
+      },
+      "refine16": {
+        "by_supply": {
+          "0.95": {
+            "plan_cost": 28300.856567000006,
+            "no_shed_cost": 80986.71654500005,
+            "plan_breaker_hours": 275,
+            "no_shed_breaker_hours": 1595,
+            "long_shed_feeder_hours": 5,
+            "excess_shed_feeder_hours": 186,
+            "complete_station_hours": 1621,
+            "total_station_hours": 3600
+          },
+          "1.0": {
+            "plan_cost": 23118.760346000003,
+            "no_shed_cost": 75695.09038399998,
+            "plan_breaker_hours": 215,
+            "no_shed_breaker_hours": 1464,
+            "long_shed_feeder_hours": 7,
+            "excess_shed_feeder_hours": 103,
+            "complete_station_hours": 1621,
+            "total_station_hours": 3600
+          },
+          "1.05": {
+            "plan_cost": 19095.31844699999,
+            "no_shed_cost": 60640.76235100003,
+            "plan_breaker_hours": 186,
+            "no_shed_breaker_hours": 1108,
+            "long_shed_feeder_hours": 5,
+            "excess_shed_feeder_hours": 10,
+            "complete_station_hours": 1621,
+            "total_station_hours": 3600
+          }
+        },
+        "mean_cost": 23504.978453333333
+      }
+    }
+  }
+}

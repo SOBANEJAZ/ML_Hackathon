@@ -1,0 +1,88 @@
+name, memory.total [MiB], driver_version
+NVIDIA L4, 23034 MiB, 580.82.07
+Collecting catboost<2,>=1.2.8
+  Downloading catboost-1.2.10-cp313-cp313-manylinux2014_x86_64.whl.metadata (1.4 kB)
+Requirement already satisfied: graphviz in /usr/local/lib/python3.13/dist-packages (from catboost<2,>=1.2.8) (0.21)
+Requirement already satisfied: matplotlib in /usr/local/lib/python3.13/dist-packages (from catboost<2,>=1.2.8) (3.10.0)
+Requirement already satisfied: numpy<3.0,>=1.16.0 in /usr/local/lib/python3.13/dist-packages (from catboost<2,>=1.2.8) (2.4.6)
+Requirement already satisfied: pandas<4.0,>=0.24 in /usr/local/lib/python3.13/dist-packages (from catboost<2,>=1.2.8) (2.2.3)
+Requirement already satisfied: scipy in /usr/local/lib/python3.13/dist-packages (from catboost<2,>=1.2.8) (1.16.3)
+Requirement already satisfied: plotly in /usr/local/lib/python3.13/dist-packages (from catboost<2,>=1.2.8) (5.24.1)
+Requirement already satisfied: six in /usr/local/lib/python3.13/dist-packages (from catboost<2,>=1.2.8) (1.17.0)
+Requirement already satisfied: python-dateutil>=2.8.2 in /usr/local/lib/python3.13/dist-packages (from pandas<4.0,>=0.24->catboost<2,>=1.2.8) (2.9.0.post0)
+Requirement already satisfied: pytz>=2020.1 in /usr/local/lib/python3.13/dist-packages (from pandas<4.0,>=0.24->catboost<2,>=1.2.8) (2025.2)
+Requirement already satisfied: tzdata>=2022.7 in /usr/local/lib/python3.13/dist-packages (from pandas<4.0,>=0.24->catboost<2,>=1.2.8) (2026.6)
+Requirement already satisfied: contourpy>=1.0.1 in /usr/local/lib/python3.13/dist-packages (from matplotlib->catboost<2,>=1.2.8) (1.4.0)
+Requirement already satisfied: cycler>=0.10 in /usr/local/lib/python3.13/dist-packages (from matplotlib->catboost<2,>=1.2.8) (0.12.1)
+Requirement already satisfied: fonttools>=4.22.0 in /usr/local/lib/python3.13/dist-packages (from matplotlib->catboost<2,>=1.2.8) (4.68.0)
+Requirement already satisfied: kiwisolver>=1.3.1 in /usr/local/lib/python3.13/dist-packages (from matplotlib->catboost<2,>=1.2.8) (1.5.1)
+Requirement already satisfied: packaging>=20.0 in /usr/local/lib/python3.13/dist-packages (from matplotlib->catboost<2,>=1.2.8) (26.3)
+Requirement already satisfied: pillow>=8 in /usr/local/lib/python3.13/dist-packages (from matplotlib->catboost<2,>=1.2.8) (11.3.0)
+Requirement already satisfied: pyparsing>=2.3.1 in /usr/local/lib/python3.13/dist-packages (from matplotlib->catboost<2,>=1.2.8) (3.3.3)
+Requirement already satisfied: tenacity>=6.2.0 in /usr/local/lib/python3.13/dist-packages (from plotly->catboost<2,>=1.2.8) (9.1.4)
+Downloading catboost-1.2.10-cp313-cp313-manylinux2014_x86_64.whl (97.1 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 97.1/97.1 MB 97.6 MB/s  0:00:01
+Installing collected packages: catboost
+Successfully installed catboost-1.2.10
+...................
+----------------------------------------------------------------------
+Ran 19 tests in 2.869s
+
+OK
+2025-07 fitting through 2025-06-02.
+2025-07 causes trip classifier depth 4, 263 trees on GPU.
+2025-07 causes trip classifier depth 6, 175 trees on GPU.
+2025-07 direct trip classifier depth 4, 124 trees on GPU.
+2025-07 direct trip classifier depth 6, 122 trees on GPU.
+2025-07 hourly trip classifier depth 4, 299 trees on GPU.
+2025-07 hourly trip classifier depth 6, 237 trees on GPU.
+2025-07 residual demand depth 5, 650 trees on GPU.
+2025-07 residual demand depth 7, 485 trees on GPU.
+2025-07 replayed baseline on three supply levels.
+2025-07 replayed beam16 on three supply levels.
+2025-07 replayed refine8 on three supply levels.
+2025-07 replayed refine8-margin on three supply levels.
+2025-07 replayed refine16 on three supply levels.
+2025-09 fitting through 2025-08-03.
+2025-09 causes trip classifier depth 4, 591 trees on GPU.
+2025-09 causes trip classifier depth 6, 195 trees on GPU.
+2025-09 direct trip classifier depth 4, 270 trees on GPU.
+2025-09 direct trip classifier depth 6, 302 trees on GPU.
+2025-09 hourly trip classifier depth 4, 296 trees on GPU.
+2025-09 hourly trip classifier depth 6, 324 trees on GPU.
+2025-09 residual demand depth 5, 645 trees on GPU.
+2025-09 residual demand depth 7, 487 trees on GPU.
+2025-09 replayed baseline on three supply levels.
+2025-09 replayed beam16 on three supply levels.
+2025-09 replayed refine8 on three supply levels.
+2025-09 replayed refine8-margin on three supply levels.
+2025-09 replayed refine16 on three supply levels.
+2025-11 fitting through 2025-10-03.
+2025-11 causes trip classifier depth 4, 536 trees on GPU.
+2025-11 causes trip classifier depth 6, 278 trees on GPU.
+2025-11 direct trip classifier depth 4, 227 trees on GPU.
+2025-11 direct trip classifier depth 6, 215 trees on GPU.
+2025-11 hourly trip classifier depth 4, 622 trees on GPU.
+2025-11 hourly trip classifier depth 6, 411 trees on GPU.
+2025-11 residual demand depth 5, 647 trees on GPU.
+2025-11 residual demand depth 7, 495 trees on GPU.
+2025-11 replayed baseline on three supply levels.
+2025-11 replayed beam16 on three supply levels.
+2025-11 replayed refine8 on three supply levels.
+2025-11 replayed refine8-margin on three supply levels.
+2025-11 replayed refine16 on three supply levels.
+Frozen components {'trip': 'causes-4-0.5', 'demand': 'anchor-7-0.7', 'plan': 'baseline'}. Beginning confirmation.
+2026-01 fitting through 2025-12-03.
+2026-01 causes trip classifier depth 4, 277 trees on GPU.
+2026-01 residual demand depth 7, 650 trees on GPU.
+2026-01 replayed baseline on three supply levels.
+2026-04 fitting through 2026-03-03.
+2026-04 causes trip classifier depth 4, 578 trees on GPU.
+2026-04 residual demand depth 7, 648 trees on GPU.
+2026-04 replayed baseline on three supply levels.
+CPU inference pair 1/5 complete.
+CPU inference pair 2/5 complete.
+CPU inference pair 3/5 complete.
+CPU inference pair 4/5 complete.
+CPU inference pair 5/5 complete.
+Completed component comparison. Deployed {'trip': 'baseline', 'demand': 'baseline', 'plan': 'baseline'}.

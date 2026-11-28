@@ -2,6 +2,8 @@
 
 Forecast hourly feeder demand, estimate six-hour trip risk and schedule load shedding for the five grid stations in the Technoverse 5.0 challenge. The command-line report shows each feeder’s forecast, the station supply, planned draw with pickup, and the feeders to switch off.
 
+The current release processes all 15 public windows in a median of **1.86 seconds** on the Colab CPU. The latest L4 experiment trained 28 challenger models. January and April checks retained the published weights. Faster meter parsing and schedule ranking cut inference time by 20.2% with identical CSVs. [Model card](MODEL_CARD.md) · [Submission ZIP](submissions/predictions.zip)
+
 ## Run a forecast
 
 Use Python 3.10 or later. The checkout includes the trained model and its feeder catalog. NumPy is the only package dependency.
@@ -23,43 +25,35 @@ Point `--test` at the folder containing `task_a_rows.csv`, `task_b_rows.csv`, `s
 
 On Colab, download `run/predictions.zip` from the Files pane after running the command. For judging, choose the three individual CSVs from the output directory or archive.
 
-## Reproduce training and validation
-
-Use the organizers’ data root containing `feeders.csv`, `calendar.csv` and `train/`.
+## Test the saved model
 
 ```sh
-python feeder24.py train --data /path/to/data
 python -m unittest discover -s tests -v
+python feeder24.py predict --test /path/to/data/test --out run
 ```
 
-Training writes the deployment model and chronological validation results to `artifacts/`. Prediction loads the saved model and reads a fresh test folder. Its packaged calendar covers dates through 30 November 2026. Later dates default to ordinary days for the holiday and Ramadan features.
+The tests cover midnight cutoffs, outage cleaning, new windows, row order, critical feeders and the scoring rules. Installing CatBoost also enables the test that compares the exported trees with native CatBoost predictions. The packaged holiday calendar runs through 30 November 2026. Later dates use ordinary-day holiday and Ramadan flags.
 
-Model choices, the classification cutoff and the scheduling replay are documented in the [model card](MODEL_CARD.md).
+## Reproduce the Colab experiment
 
-## Run the GPU comparison
-
-The completed NVIDIA L4 run kept the published model. The frozen candidate improved feeder demand RMSE by 0.13% in June and increased simulated shedding cost by 8.96%. The faster CPU planner ships on this branch. [Scores and decision](MODEL_CARD.md#colab-gpu-result)
-
-From this branch, build the input bundle and launch the experiment with your signed-in Google Colab CLI.
+From this branch, run these commands with the signed-in Google Colab CLI. Set `--data` to the organizers’ folder containing `feeders.csv`, `calendar.csv`, `train/` and `test/`.
 
 ```sh
-python tools/package_colab.py --data /path/to/data
-python tools/run_colab.py
+python tools/package_colab.py --experiment components --data /path/to/data
+python tools/run_colab.py --bundle ../codex-feeder24-components-input.zip --result ../feeder24-replay.zip
 ```
 
-The launcher uses one new session. It tries L4, A100 and T4 when Colab reports a capacity limit. Use `--gpu T4` to request a specific accelerator. The launcher downloads `codex-feeder24-gpu-result.zip` beside the checkout and stops the session. A failed training run includes its log in the downloaded ZIP. The [Colab notebook](notebooks/feeder24_gpu.ipynb) accepts the same input ZIP.
+The packager includes the reference model and inference code from commit `6d722a7`. The launcher allocates a GPU, verifies inputs, runs the tests, trains CatBoost and times full CPU inference. It downloads the model, submissions, scores and log to the requested ZIP, then releases the GPU. Choose a fresh result filename for another run. GPU training can produce slightly different fits between runs.
 
-The search compares the published trip classifier and demand curves with CatBoost trees of depths 4, 6 and 8. It scores August and October 2025 and March 2026. Each fold fits on earlier dates and uses the preceding 28 days to select tree counts and trip thresholds. The two best demand blends and the baseline go through the station replay. Every candidate sees the same baseline-derived budget and the same observed feeder roster.
+To check a downloaded run locally, keep its original input ZIP and repeat the launcher command with `--verify-only`. It verifies the recorded scores, timing decision, model and prediction hashes. This check runs entirely on the downloaded files.
 
-Each historical forecast uses the same seven-day view as a fresh test window. At the start of that view, meter cleaning uses the first visible hour’s voltage, load and outage record. This keeps an outage on the preceding day from changing a feature.
+July, September and November 2025 selected one candidate per task. January and April 2026 tested those frozen choices. For each month, the preceding 28 days calibrated the models and earlier dates supplied training examples. Every forecast used the preceding seven days of meter and outage history. Each station planner saw the same three supply scenarios. The deployed selection also had to match or beat the reference CLI’s median time over five paired runs. [Scores, planning assumptions and deployment decision](MODEL_CARD.md)
 
-The optimizer freezes the configuration with the largest mean relative gain across the three tasks that also wins at least two development months. May calibrates the frozen configuration. One June comparison determines which model ships in the results. The optimizer records the selected artifact, all three prediction CSVs, GPU model, model sizes, and five paired CPU inference timings.
+The earlier joint experiment used August, October and March for development and June for confirmation. To reproduce it, use `--experiment joint` when packing and pass the resulting `../codex-feeder24-gpu-input.zip` to the launcher. [June evaluation](artifacts/optimization/confirmation.json)
 
-To test the downloaded artifact on another window, extract the result and use its model path.
+These commands rebuild the original CPU baseline in a separate folder.
 
 ```sh
-unzip ../codex-feeder24-gpu-result.zip -d gpu-result
-python feeder24.py predict --test /path/to/fresh/test --model gpu-result/feeder24.npz --out fresh-run
+mkdir -p baseline-run
+python feeder24.py train --data /path/to/data --model baseline-run/feeder24.npz --validation baseline-run/validation.json
 ```
-
-On an existing GPU machine with NumPy and CatBoost installed, the same experiment runs through `python feeder24.py optimize --data /path/to/data --out gpu-result --device GPU`. A retry with matching inputs reuses the frozen recipe and any completed June confirmation.

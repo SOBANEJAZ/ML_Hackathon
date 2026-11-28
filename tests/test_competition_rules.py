@@ -8,6 +8,21 @@ from src.planner import plan_station, replay
 
 
 class MeterTests(unittest.TestCase):
+    def test_loader_preserves_trip_causes_and_the_midnight_cutoff(self):
+        catalog = {"feeders": [{"feeder_id": "X", "capacity_mw": "5"}]}
+        def trip(time, cause):
+            return dict(feeder_id="X", trip_time=time, restored_time="", cause=cause)
+        events = [trip("2026-07-07 22:15", "weather"), trip("2026-07-07 22:15", "weather"),
+                  trip("2026-07-07 22:35", "unknown"), trip("2026-07-08 00:01", "overload")]
+        files = dict(weather=[], meter_readings=[], shedding_log=[], trip_log=events)
+        first, target = date(2026, 7, 7), date(2026, 7, 8)
+        full = history(catalog, first, target, files)
+        snapshot = history(catalog, first, target, files, cutoff=target)
+        np.testing.assert_array_equal(full.trip_causes[22, 0], [0, 0, 1, 1])
+        self.assertEqual(full.trips[22, 0], 2)
+        self.assertEqual(full.trip_causes[24, 0, 0], 1)
+        self.assertEqual(snapshot.trip_causes[24:].sum(), 0)
+
     def test_units_utc_midnight_duplicate_and_overlapping_outages(self):
         catalog = {"feeders": [{"feeder_id": "X", "capacity_mw": "5"}]}
         readings = [

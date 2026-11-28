@@ -154,7 +154,7 @@ def history(catalog, first, last, files, cutoff=None):
             covered_until = end
             for h in range(begin // 60, (end - 1) // 60 + 1):
                 outage[h, f] += (min(end, 60 * (h + 1)) - max(begin, 60 * h)) / 60
-    return History(days, weather, load, voltage, outage, trips, counts)
+    return History(days, weather, load, voltage, outage, trips, counts, trip_causes=trip_causes)
 
 
 HISTORY_FILES = ("weather", "meter_readings", "shedding_log", "trip_log")

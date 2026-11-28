@@ -58,16 +58,21 @@ outputs/*
 !submissions/**
 !submissions/**/*.csv
 !submissions/**/*.json
-!models/*.json
-!models/gpu/gpu_meta.json
-
-# Keep large binary model weights untracked by default
+# Offline inference bundles, static lookups, and out-of-fold validation artifacts
 models/*
 !models/.gitkeep
 !models/*.json
+!models/task_?_bundle.joblib
+!models/task_?_oof.pkl
+!models/feeders.csv
+!models/calendar.csv
 !models/gpu/
 models/gpu/*
 !models/gpu/gpu_meta.json
+!models/gpu/*.cbm
+!models/gpu/*.ubj
+!models/gpu/nn_task_?.npz
+!models/gpu/gpu_task_?_oof.npz
 
 # ML Libraries
 catboost_info/

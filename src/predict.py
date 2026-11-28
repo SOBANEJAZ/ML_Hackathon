@@ -30,7 +30,9 @@ def _load_runtime_artifacts(model_dir: Path) -> dict:
     tb_p = mdir / "task_b_bundle.joblib"
     ta_p = mdir / "task_a_bundle.joblib"
     tc_p = mdir / "task_c_config.json"
-    sig = (str(mdir), tb_p.stat().st_mtime, ta_p.stat().st_mtime, tc_p.stat().st_mtime)
+    demand_config = mdir / "demand_blend.json"
+    sig = (str(mdir), tb_p.stat().st_mtime_ns, ta_p.stat().st_mtime_ns, tc_p.stat().st_mtime_ns,
+           demand_config.stat().st_mtime_ns if demand_config.is_file() else None)
     cached = _RUNTIME_CACHE.get(str(mdir))
     if cached is not None and cached["sig"] == sig:
         return cached
@@ -97,6 +99,7 @@ def _load_runtime_artifacts(model_dir: Path) -> dict:
         "bundle_b": bundle_b,
         "bundle_a": bundle_a,
         "cfg_c": cfg_c,
+        "demand_blend": json.loads(demand_config.read_text()) if demand_config.is_file() else None,
         "gpu_b_models": gpu_b_models,
         "gpu_a_models": gpu_a_models,
         "nn_b": nn_b,
@@ -120,12 +123,14 @@ def _predict_single_local_b(m_name: str, models: list, X: np.ndarray, anchors: n
     return np.mean(m_preds, axis=0)
 
 
-def _predict_task_b(df_b: pd.DataFrame, rt: dict) -> Tuple[np.ndarray, np.ndarray]:
+def _predict_task_b(df_b: pd.DataFrame, rt: dict, *, include_trip_input: bool = False):
+    """Return demand and uncertainty, optionally with the original blend used to train Task A."""
     bundle_b = rt["bundle_b"]
     df_in = apply_saved_shape_prior(df_b, bundle_b["shape_store"]) if "shape_store" in bundle_b else df_b
     feat_cols = bundle_b["feat_cols"]
     X = df_in[feat_cols].to_numpy(dtype=np.float32)
     anchors = np.maximum(df_in["anchor_hr"].to_numpy(dtype=np.float64), 0.1)
+    comp = {}
 
     if "super_weights" in bundle_b and "gpu_meta" in bundle_b:
         sw = bundle_b["super_weights"]
@@ -133,7 +138,6 @@ def _predict_task_b(df_b: pd.DataFrame, rt: dict) -> Tuple[np.ndarray, np.ndarra
         df_g = apply_saved_shape_prior(df_b, gmeta["shape_store"]) if "shape_store" in gmeta else df_in
         Xg = df_g[gmeta["feat_b"]].to_numpy(dtype=np.float32)
 
-        comp = {}
         if "lgb_local_ens" in sw and sw.get("lgb_local_ens", 0) > 0:
             pred_loc = np.zeros(len(df_in), dtype=np.float64)
             for m_name, w in bundle_b["weights"].items():
@@ -170,6 +174,19 @@ def _predict_task_b(df_b: pd.DataFrame, rt: dict) -> Tuple[np.ndarray, np.ndarra
             if w > 0 and m_name in bundle_b["models"]:
                 pred_ens += w * _predict_single_local_b(m_name, bundle_b["models"][m_name], X, anchors)
 
+    trip_input = np.clip(pred_ens, 0.02, None)
+    if rt.get("demand_blend"):
+        config = rt["demand_blend"]
+        missing = set(config["components"]).difference(comp)
+        if missing:
+            raise ValueError(f"Demand blend requires missing model components: {sorted(missing)}")
+        matrix = np.column_stack([comp[name] for name in config["components"]])
+        group = (2 * df_in["category_num"] + df_in["is_offday"]).to_numpy()
+        pred_ens = trip_input.copy()
+        for key, values in config["weights"].items():
+            idx = group == int(key)
+            pred_ens[idx] = matrix[idx] @ values
+
     sigma_df = pd.DataFrame(bundle_b["sigma_table"])
     sig_series = (
         df_b[["feeder_id", "hour"]]
@@ -177,7 +194,8 @@ def _predict_task_b(df_b: pd.DataFrame, rt: dict) -> Tuple[np.ndarray, np.ndarra
         .fillna(bundle_b["global_std"])
         .to_numpy(dtype=np.float64)
     )
-    return np.clip(pred_ens, 0.02, None), sig_series
+    demand = np.clip(pred_ens, 0.02, None)
+    return (demand, sig_series, trip_input) if include_trip_input else (demand, sig_series)
 
 
 def _predict_task_a(df_a: pd.DataFrame, rt: dict) -> Tuple[np.ndarray, np.ndarray]:
@@ -290,13 +308,13 @@ def run_inference(
     daily_hist = build_daily_history_features(panel, shed_df, trip_df, weather_df, feeders, tb_rows)
 
     df_b = build_task_b_features(panel, daily_hist, weather_df, feeders, calendar, tb_rows)
-    pred_b, sigma_b = _predict_task_b(df_b, rt)
+    pred_b, sigma_b, trip_input = _predict_task_b(df_b, rt, include_trip_input=True)
 
     sub_b = pd.DataFrame({"row_id": tb_rows["row_id"].to_numpy(), "demand_mw": np.round(pred_b, 4)})
     sub_b = sub_b.sort_values("row_id").reset_index(drop=True)
 
     pred_b_full = tb_rows[["row_id", "window_id", "feeder_id", "date", "hour"]].copy()
-    pred_b_full["pred_demand_mw"] = pred_b
+    pred_b_full["pred_demand_mw"] = trip_input
     pred_b_full["demand_mw"] = pred_b
     pred_b_full["sigma_mw"] = sigma_b
 

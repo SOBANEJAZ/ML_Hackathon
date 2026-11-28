@@ -1,5 +1,7 @@
 # FEEDER-24 hybrid release
 
+**Start with the [evaluator guide](EVALUATOR_GUIDE.html)** for a worked station decision, reproducible inference commands, the implementation and tech stack, and validation results. To see the rendered guide, [download the hybrid branch ZIP](https://github.com/SOBANEJAZ/ML_Hackathon/archive/refs/heads/hybrid.zip), extract it, and open `EVALUATOR_GUIDE.html` in a browser. Keep it beside the extracted folders so its dashboard, CSV and source links work offline. The guide describes [submitted model revision `dfd2704`](https://github.com/SOBANEJAZ/ML_Hackathon/tree/dfd27048a325d89ed186b0dc8c849e1058f2be77).
+
 Run the three fitted component models and produce one trip-risk forecast, one demand forecast, and one shedding schedule for the selected organizer input folder. The hybrid control room runs locally. Open `submissions/dashboard.html` for the organizer’s published test inputs or generate a new view with the command below.
 
 ## Install

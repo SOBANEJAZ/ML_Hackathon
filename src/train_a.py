@@ -123,17 +123,13 @@ def _optimize_logit_blend(preds_dict: Dict[str, np.ndarray], y_true: np.ndarray)
     return {n: float(val) for n, val in zip(names, w)}
 
 
-def train_task_a(data_dir: str, model_dir: str, mode: str = "v2") -> dict:
-    t0 = time.time()
-    mdir = Path(model_dir)
-    mdir.mkdir(parents=True, exist_ok=True)
-
+def load_training_rows(data_dir: str, model_dir: Path):
     feeders, calendar = load_static_tables(data_dir)
     panel, shed_df, trip_df, weather_df = clean_meter_panel(Path(data_dir) / "train", feeders, is_test=False)
     ta_raw = load_train_task_a_leakfree(Path(data_dir) / "train")
     ta_raw["window_id"] = -1
 
-    oof_b = pd.read_pickle(mdir / "task_b_oof.pkl")
+    oof_b = pd.read_pickle(model_dir / "task_b_oof.pkl")
 
     daily_hist = build_daily_history_features(panel, shed_df, trip_df, weather_df, feeders, ta_raw)
     valid_c = ta_raw.dropna(subset=["complaints_00"])
@@ -150,7 +146,14 @@ def train_task_a(data_dir: str, model_dir: str, mode: str = "v2") -> dict:
     )
     df["fold"] = assign_temporal_folds(df["date"])
     valid_mask = (df["fold"] >= 0) & (df["hist_days_avail"] >= 5) & df["complaints_00"].notna()
-    df = df.loc[valid_mask].reset_index(drop=True)
+    return df.loc[valid_mask].reset_index(drop=True), feeder_c_base, trip_df
+
+
+def train_task_a(data_dir: str, model_dir: str, mode: str = "v2") -> dict:
+    t0 = time.time()
+    mdir = Path(model_dir)
+    mdir.mkdir(parents=True, exist_ok=True)
+    df, feeder_c_base, _ = load_training_rows(data_dir, mdir)
 
     base_feat_cols = get_task_a_feature_cols(df)
     feat_cols = base_feat_cols + ["te_feeder_trip", "te_feeder_blk_trip"]

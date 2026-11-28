@@ -877,5 +877,24 @@ TASK_A_DROP_COLS = {
 }
 
 
+def add_trip_intensity(rows: pd.DataFrame, trips: pd.DataFrame) -> pd.DataFrame:
+    """Weight trips in the seven days before midnight by their age at block start."""
+    intensity = np.zeros(len(rows))
+    if not trips.empty:
+        day = trips["trip_dt"].dt.normalize()
+        hour = (trips["trip_dt"] - day) / pd.Timedelta(hours=1)
+        at_midnight = np.exp((hour - 24.0) / 96.0)
+        daily = at_midnight.groupby([trips["window_id"], trips["feeder_id"], day]).sum()
+        for lag in range(1, 8):
+            keys = pd.MultiIndex.from_arrays([
+                rows["window_id"], rows["feeder_id"], rows["date"] - pd.Timedelta(days=lag),
+            ])
+            intensity += daily.reindex(keys, fill_value=0.0).to_numpy() * np.exp(-24.0 * (lag - 1) / 96.0)
+    return rows.assign(
+        trip_intensity_96h=intensity * np.exp(-6.0 * rows["block"].to_numpy() / 96.0),
+        complaints_after_trip=rows["complaints_00"].where(rows["trips_1d"] > 0, 0.0),
+    )
+
+
 def get_task_a_feature_cols(df: pd.DataFrame) -> List[str]:
     return [c for c in df.columns if c not in TASK_A_DROP_COLS and pd.api.types.is_numeric_dtype(df[c])]

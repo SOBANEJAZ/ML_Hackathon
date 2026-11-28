@@ -1,0 +1,22 @@
+{
+  "elapsed_sec": 65.33,
+  "n_windows": 15,
+  "task_a": {
+    "rows": 2400,
+    "mean_prob": 0.06482002875000001,
+    "flagged_count": 320,
+    "flagged_rate": 0.13333333333333333
+  },
+  "task_b": {
+    "rows": 14400,
+    "mean_mw": 3.151215145833333,
+    "min_mw": 0.1653,
+    "max_mw": 9.19
+  },
+  "task_c": {
+    "rows": 14400,
+    "total_shed_feeder_hours": 2159,
+    "shed_rate": 0.14993055555555557,
+    "critical_shed_violations": 0
+  }
+}

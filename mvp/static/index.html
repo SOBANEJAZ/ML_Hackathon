@@ -1,0 +1,957 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FEEDER-24 | LDC Grid Operations Control Room</title>
+  <style>
+    :root {
+      --bg-canvas: #020617;
+      --bg-surface: #0b1224;
+      --bg-elevated: #111c33;
+      --border-subtle: #1e293b;
+      --border-strong: #334155;
+      --text-primary: #f8fafc;
+      --text-secondary: #94a3b8;
+      --text-muted: #64748b;
+      --accent-green: #22c55e;
+      --accent-green-dim: rgba(34, 197, 94, 0.14);
+      --accent-cyan: #38bdf8;
+      --accent-cyan-dim: rgba(56, 189, 248, 0.14);
+      --accent-amber: #f59e0b;
+      --accent-amber-dim: rgba(245, 158, 11, 0.16);
+      --accent-red: #ef4444;
+      --accent-red-dim: rgba(239, 68, 68, 0.18);
+      --font-sans: "Fira Sans", "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      --font-mono: "Fira Code", "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background:
+        radial-gradient(circle at 12% 0%, rgba(56, 189, 248, 0.08), transparent 36%),
+        radial-gradient(circle at 88% 4%, rgba(34, 197, 94, 0.06), transparent 32%),
+        var(--bg-canvas);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      min-height: 100vh;
+      line-height: 1.5;
+    }
+
+    .shell {
+      max-width: 1480px;
+      margin: 0 auto;
+      padding: 18px 22px 48px;
+    }
+
+    /* Top Command Bar */
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      background: rgba(11, 18, 36, 0.92);
+      border: 1px solid var(--border-subtle);
+      border-radius: 12px;
+      padding: 14px 20px;
+      backdrop-filter: blur(10px);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-mark {
+      width: 38px;
+      height: 38px;
+      border-radius: 9px;
+      background: linear-gradient(135deg, #0ea5e9, #22c55e);
+      display: grid;
+      place-items: center;
+      color: #020617;
+      box-shadow: 0 0 18px rgba(34, 197, 94, 0.28);
+    }
+
+    .brand-title {
+      font-family: var(--font-mono);
+      font-size: 1.05rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+    }
+
+    .brand-sub {
+      font-size: 0.78rem;
+      color: var(--text-secondary);
+      letter-spacing: 0.02em;
+    }
+
+    .status-pills {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      padding: 5px 10px;
+      border-radius: 6px;
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-elevated);
+      color: var(--text-secondary);
+    }
+
+    .pill.live {
+      border-color: rgba(34, 197, 94, 0.45);
+      background: var(--accent-green-dim);
+      color: #86efac;
+    }
+
+    .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--accent-green);
+      box-shadow: 0 0 8px var(--accent-green);
+    }
+
+    /* Input / Dispatch Bar */
+    .control-strip {
+      margin-top: 14px;
+      display: grid;
+      grid-template-columns: 1.4fr 1fr;
+      gap: 14px;
+    }
+
+    @media (max-width: 1024px) {
+      .control-strip { grid-template-columns: 1fr; }
+    }
+
+    .card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: 12px;
+      padding: 16px 18px;
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .card-title {
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-secondary);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .input-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+
+    input[type="text"], select {
+      background: var(--bg-canvas);
+      border: 1px solid var(--border-strong);
+      color: var(--text-primary);
+      border-radius: 8px;
+      padding: 9px 12px;
+      font-family: var(--font-mono);
+      font-size: 0.84rem;
+      outline: none;
+      transition: border-color 180ms ease;
+    }
+
+    input[type="text"] { flex: 1; min-width: 240px; }
+    input[type="text"]:focus, select:focus {
+      border-color: var(--accent-cyan);
+      box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.2);
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 9px 15px;
+      border-radius: 8px;
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      font-weight: 600;
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: background-color 180ms ease, border-color 180ms ease, opacity 180ms ease;
+      text-decoration: none;
+      min-height: 38px;
+    }
+
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .btn-primary {
+      background: var(--accent-green);
+      color: #020617;
+    }
+    .btn-primary:hover:not(:disabled) { background: #4ade80; }
+
+    .btn-secondary {
+      background: var(--bg-elevated);
+      border-color: var(--border-strong);
+      color: var(--text-primary);
+    }
+    .btn-secondary:hover:not(:disabled) {
+      border-color: var(--accent-cyan);
+      color: var(--accent-cyan);
+    }
+
+    .btn-download {
+      background: rgba(56, 189, 248, 0.12);
+      border-color: rgba(56, 189, 248, 0.4);
+      color: #7dd3fc;
+      padding: 7px 12px;
+      font-size: 0.76rem;
+    }
+    .btn-download:hover {
+      background: rgba(56, 189, 248, 0.22);
+    }
+
+    .hidden-input { display: none; }
+
+    .error-banner {
+      display: none;
+      margin-top: 12px;
+      padding: 10px 14px;
+      border-radius: 8px;
+      background: var(--accent-red-dim);
+      border: 1px solid rgba(239, 68, 68, 0.45);
+      color: #fecaca;
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+    }
+
+    /* Station / Day Selector + Downloads */
+    .workspace-bar {
+      display: none;
+      margin-top: 16px;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 16px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: 12px;
+    }
+
+    .station-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .station-tab {
+      background: var(--bg-canvas);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-secondary);
+      padding: 7px 13px;
+      border-radius: 7px;
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 150ms ease;
+    }
+
+    .station-tab:hover { border-color: var(--border-strong); color: var(--text-primary); }
+    .station-tab.active {
+      background: var(--accent-cyan-dim);
+      border-color: var(--accent-cyan);
+      color: #e0f2fe;
+    }
+
+    /* KPI Strip */
+    .kpi-grid {
+      display: none;
+      margin-top: 14px;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+    }
+
+    @media (max-width: 960px) {
+      .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    .kpi-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: 11px;
+      padding: 14px 16px;
+    }
+
+    .kpi-label {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      color: var(--text-secondary);
+    }
+
+    .kpi-val {
+      margin-top: 5px;
+      font-family: var(--font-mono);
+      font-size: 1.55rem;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .kpi-sub {
+      margin-top: 3px;
+      font-size: 0.77rem;
+      color: var(--text-secondary);
+    }
+
+    .c-green { color: var(--accent-green); }
+    .c-cyan { color: var(--accent-cyan); }
+    .c-amber { color: var(--accent-amber); }
+    .c-red { color: var(--accent-red); }
+
+    /* Main Visual Grid */
+    .main-panels {
+      display: none;
+      margin-top: 14px;
+      gap: 14px;
+      flex-direction: column;
+    }
+
+    /* SVG Chart */
+    .chart-wrap {
+      position: relative;
+      width: 100%;
+      overflow-x: auto;
+    }
+
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      color: var(--text-secondary);
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .swatch {
+      width: 14px;
+      height: 3px;
+      border-radius: 2px;
+      display: inline-block;
+    }
+
+    .tooltip-box {
+      position: absolute;
+      pointer-events: none;
+      display: none;
+      background: rgba(2, 6, 23, 0.96);
+      border: 1px solid var(--border-strong);
+      border-radius: 8px;
+      padding: 8px 11px;
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      color: var(--text-primary);
+      z-index: 30;
+      min-width: 195px;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.55);
+    }
+
+    /* Tables & Matrices */
+    .table-scroll {
+      overflow-x: auto;
+    }
+
+    table.matrix {
+      width: 100%;
+      border-collapse: collapse;
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+    }
+
+    table.matrix th, table.matrix td {
+      border: 1px solid var(--border-subtle);
+      padding: 5px 4px;
+      text-align: center;
+    }
+
+    table.matrix th {
+      background: var(--bg-elevated);
+      color: var(--text-secondary);
+      font-weight: 600;
+      position: sticky;
+      top: 0;
+    }
+
+    table.matrix td.feeder-col {
+      text-align: left;
+      padding: 6px 10px;
+      white-space: nowrap;
+      background: rgba(17, 28, 51, 0.55);
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 1px 6px;
+      border-radius: 4px;
+      font-size: 0.67rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+    }
+    .badge-crit { background: var(--accent-green-dim); color: #86efac; border: 1px solid rgba(34, 197, 94, 0.45); }
+    .badge-cat { background: rgba(148, 163, 184, 0.12); color: var(--text-secondary); }
+    .badge-flag { background: var(--accent-red-dim); color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.5); }
+
+    .cell-on { background: rgba(34, 197, 94, 0.08); color: #86efac; }
+    .cell-shed {
+      background: repeating-linear-gradient(
+        -45deg,
+        rgba(239, 68, 68, 0.34),
+        rgba(239, 68, 68, 0.34) 4px,
+        rgba(127, 29, 29, 0.55) 4px,
+        rgba(127, 29, 29, 0.55) 8px
+      );
+      color: #fecaca;
+      font-weight: 700;
+    }
+    .cell-pickup {
+      background: var(--accent-amber-dim);
+      color: #fcd34d;
+      font-weight: 600;
+    }
+
+    .risk-cell {
+      padding: 8px 10px !important;
+      font-weight: 600;
+    }
+
+    .spinner {
+      width: 15px;
+      height: 15px;
+      border: 2px solid rgba(2, 6, 23, 0.3);
+      border-top-color: #020617;
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+      display: none;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .empty-state {
+      margin-top: 24px;
+      text-align: center;
+      padding: 46px 24px;
+      border: 1px dashed var(--border-strong);
+      border-radius: 12px;
+      background: rgba(11, 18, 36, 0.55);
+      color: var(--text-secondary);
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <!-- Top Header -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
+          </svg>
+        </div>
+        <div>
+          <div class="brand-title">FEEDER-24 // LDC CONTROL ROOM</div>
+          <div class="brand-sub">Lahore Distribution Company · Next-Day Demand Forecast, Trip Risk &amp; Stochastic MILP Shedding</div>
+        </div>
+      </div>
+      <div class="status-pills">
+        <span class="pill live" id="modelStatusPill"><span class="dot"></span>MODELS READY</span>
+        <span class="pill" id="modelSizePill">BUNDLE -- MB</span>
+        <span class="pill" id="runtimePill">RUNTIME --</span>
+      </div>
+    </header>
+
+    <!-- Data Folder / Upload Controls -->
+    <section class="control-strip">
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path></svg>
+            Run Trained Pipeline on Test Folder (Local Path)
+          </div>
+        </div>
+        <div class="input-row">
+          <input type="text" id="folderPathInput" aria-label="Test folder path" placeholder="/path/to/data/test" />
+          <button class="btn btn-primary" id="runPathBtn" type="button">
+            <span class="spinner" id="pathSpinner"></span>
+            <span>RUN LIVE INFERENCE</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
+            Or Upload Unseen Test Folder / ZIP
+          </div>
+        </div>
+        <div class="input-row">
+          <input class="hidden-input" type="file" id="folderUpload" webkitdirectory directory multiple />
+          <input class="hidden-input" type="file" id="zipUpload" accept=".zip,.csv" multiple />
+          <button class="btn btn-secondary" id="pickFolderBtn" type="button">SELECT FOLDER</button>
+          <button class="btn btn-secondary" id="pickZipBtn" type="button">UPLOAD ZIP / CSVs</button>
+          <span style="font-size:0.76rem;color:var(--text-muted);" id="uploadStatus">No retraining; pure live model inference</span>
+        </div>
+      </div>
+    </section>
+
+    <div class="error-banner" id="errorBanner" role="alert"></div>
+
+    <!-- Workspace Selector + Submission Download Bar -->
+    <section class="workspace-bar" id="workspaceBar">
+      <div class="input-row">
+        <label for="windowSelect" style="font-family:var(--font-mono);font-size:0.78rem;color:var(--text-secondary);">TARGET DAY:</label>
+        <select id="windowSelect"></select>
+        <div class="station-tabs" id="stationTabs"></div>
+      </div>
+      <div class="input-row" id="downloadBar">
+        <a class="btn btn-download" id="dlA" href="#">submission_a.csv</a>
+        <a class="btn btn-download" id="dlB" href="#">submission_b.csv</a>
+        <a class="btn btn-download" id="dlC" href="#">submission_c.csv</a>
+        <a class="btn btn-primary" id="dlAll" href="#" style="padding:7px 13px;font-size:0.76rem;">ALL (.ZIP)</a>
+      </div>
+    </section>
+
+    <!-- KPI Telemetry Cards -->
+    <section class="kpi-grid" id="kpiGrid">
+      <div class="kpi-card">
+        <div class="kpi-label">Peak Uncontrolled vs Supply</div>
+        <div class="kpi-val c-cyan" id="kpiPeak">--</div>
+        <div class="kpi-sub" id="kpiDeficit">--</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Min Post-Shedding Headroom</div>
+        <div class="kpi-val c-green" id="kpiHeadroom">--</div>
+        <div class="kpi-sub" id="kpiOverload">--</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Planned Shedding &amp; Est. Cost</div>
+        <div class="kpi-val c-amber" id="kpiShed">--</div>
+        <div class="kpi-sub" id="kpiCost">--</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Station Trip Risk Alerts</div>
+        <div class="kpi-val c-red" id="kpiRisk">--</div>
+        <div class="kpi-sub" id="kpiRiskSub">--</div>
+      </div>
+    </section>
+
+    <!-- Empty State -->
+    <section class="empty-state" id="emptyState">
+      <div style="font-family:var(--font-mono);font-size:0.95rem;color:var(--text-primary);margin-bottom:6px;">
+        READY FOR NEXT-DAY GRID DISPATCH
+      </div>
+      <div>Click <strong>RUN LIVE INFERENCE</strong> on the pre-filled test folder or upload any new folder matching <code>data/test</code>.</div>
+    </section>
+
+    <!-- Operational Panels -->
+    <main class="main-panels" id="mainPanels">
+      <!-- Panel 1: 24-Hour Demand vs Supply SVG Curve -->
+      <section class="card">
+        <div class="card-header">
+          <div class="card-title">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline></svg>
+            24-Hour Station Dispatch Curve (Forecast Demand vs Available Power vs Post-Shed Net Load)
+          </div>
+          <div class="legend">
+            <span class="legend-item"><span class="swatch" style="background:#ef4444;border-top:2px dashed #ef4444;height:0;"></span>Available Supply (MW)</span>
+            <span class="legend-item"><span class="swatch" style="background:#38bdf8;"></span>Uncontrolled Demand (MW)</span>
+            <span class="legend-item"><span class="swatch" style="background:#22c55e;"></span>Post-Shed Net Load w/ Pick-up (MW)</span>
+          </div>
+        </div>
+        <div class="chart-wrap" id="chartWrap">
+          <div class="tooltip-box" id="chartTooltip"></div>
+          <svg id="dispatchSvg" viewBox="0 0 1120 290" style="width:100%;height:auto;display:block;"></svg>
+        </div>
+      </section>
+
+      <!-- Panel 2: 24-Hour Feeder Shedding Schedule Matrix -->
+      <section class="card">
+        <div class="card-header">
+          <div class="card-title">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
+            Feeder-Level 24-Hour Shedding Plan &amp; Cold-Load Pick-Up Matrix
+          </div>
+          <div class="legend">
+            <span class="legend-item"><span class="swatch" style="background:#22c55e;height:10px;width:10px;"></span>Energized (MW)</span>
+            <span class="legend-item"><span class="swatch" style="background:#ef4444;height:10px;width:10px;"></span>SHED (Off)</span>
+            <span class="legend-item"><span class="swatch" style="background:#f59e0b;height:10px;width:10px;"></span>Pick-up (+12%/+24%)</span>
+          </div>
+        </div>
+        <div class="table-scroll">
+          <table class="matrix" id="shedTable"></table>
+        </div>
+      </section>
+
+      <!-- Panel 3: Task A Trip Risk Heatmap -->
+      <section class="card">
+        <div class="card-header">
+          <div class="card-title">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>
+            6-Hour Block Unplanned Trip Risk Assessment (Task A)
+          </div>
+          <div class="legend">
+            <span class="legend-item" style="color:var(--text-secondary);">Cells show calibrated probability &amp; peak load utilization (%)</span>
+          </div>
+        </div>
+        <div class="table-scroll">
+          <table class="matrix" id="riskTable"></table>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    let currentData = null;
+    let selectedWindow = 0;
+    let selectedStation = "GS1";
+
+    const $ = (id) => document.getElementById(id);
+
+    function showError(msg) {
+      const b = $("errorBanner");
+      b.textContent = msg;
+      b.style.display = "block";
+    }
+    function clearError() { $("errorBanner").style.display = "none"; }
+
+    async function init() {
+      try {
+        const r = await fetch("/api/defaults");
+        const d = await r.json();
+        if (d.default_test_dir) $("folderPathInput").value = d.default_test_dir;
+        $("modelSizePill").textContent = `BUNDLE ${d.model_size_mb} MB`;
+        if (!d.models_ready) {
+          $("modelStatusPill").textContent = "MODELS NOT FOUND";
+          $("modelStatusPill").classList.remove("live");
+        }
+      } catch (e) {
+        showError("Failed to connect to local API.");
+      }
+    }
+
+    function setLoading(isLoading) {
+      $("runPathBtn").disabled = isLoading;
+      $("pickFolderBtn").disabled = isLoading;
+      $("pickZipBtn").disabled = isLoading;
+      $("pathSpinner").style.display = isLoading ? "inline-block" : "none";
+      if (isLoading) $("uploadStatus").textContent = "Running live models + MILP optimizer...";
+    }
+
+    function applyRunResult(data) {
+      currentData = data;
+      $("runtimePill").textContent = `RUNTIME ${data.summary.elapsed_sec}s`;
+      $("uploadStatus").textContent = `Loaded ${data.summary.n_windows} windows (${data.summary.task_b.rows} rows)`;
+      $("emptyState").style.display = "none";
+      $("workspaceBar").style.display = "flex";
+      $("kpiGrid").style.display = "grid";
+      $("mainPanels").style.display = "flex";
+
+      // Download URLs
+      const rid = data.run_id;
+      $("dlA").href = `/api/download/${rid}/submission_a.csv`;
+      $("dlB").href = `/api/download/${rid}/submission_b.csv`;
+      $("dlC").href = `/api/download/${rid}/submission_c.csv`;
+      $("dlAll").href = `/api/download/${rid}/all_submissions.zip`;
+
+      // Populate Window Dropdown
+      const sel = $("windowSelect");
+      sel.innerHTML = "";
+      data.windows.forEach((w) => {
+        const opt = document.createElement("option");
+        opt.value = w.window_id;
+        opt.textContent = `Window ${w.window_id} — ${w.date}`;
+        sel.appendChild(opt);
+      });
+      selectedWindow = data.windows[0].window_id;
+      sel.value = selectedWindow;
+
+      // Populate Station Tabs
+      const tabs = $("stationTabs");
+      tabs.innerHTML = "";
+      selectedStation = data.stations[0];
+      data.stations.forEach((gs) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "station-tab" + (gs === selectedStation ? " active" : "");
+        btn.textContent = gs;
+        btn.onclick = () => {
+          selectedStation = gs;
+          document.querySelectorAll(".station-tab").forEach((b) => b.classList.toggle("active", b.textContent === gs));
+          renderStationView();
+        };
+        tabs.appendChild(btn);
+      });
+
+      renderStationView();
+    }
+
+    function renderStationView() {
+      if (!currentData) return;
+      const view = currentData.station_views[`${selectedWindow}:${selectedStation}`];
+      if (!view) return;
+
+      // KPIs
+      const peakUn = Math.max(...view.uncontrolled_mw);
+      const peakHr = view.uncontrolled_mw.indexOf(peakUn);
+      const supAtPeak = view.available_mw[peakHr];
+      $("kpiPeak").textContent = `${peakUn.toFixed(1)} / ${supAtPeak.toFixed(1)} MW`;
+      $("kpiDeficit").textContent = `Peak at ${String(peakHr).padStart(2, "0")}:00 · ${view.deficit_hours} deficit hrs`;
+
+      $("kpiHeadroom").textContent = `${view.min_headroom_mw >= 0 ? "+" : ""}${view.min_headroom_mw.toFixed(2)} MW`;
+      $("kpiHeadroom").className = "kpi-val " + (view.min_headroom_mw >= 0 ? "c-green" : "c-red");
+      $("kpiOverload").textContent = `Forecast overloads: ${view.forecast_replay.overload_station_hours} · Critical violations: ${view.forecast_replay.critical_penalty === 0 ? "0" : "CHECK"}`;
+
+      const totalShedMwh = view.shed_mw.reduce((a, b) => a + b, 0);
+      $("kpiShed").textContent = `${view.forecast_replay.total_shed_feeder_hours} f-hrs (${totalShedMwh.toFixed(1)} MWh)`;
+      $("kpiCost").textContent = `Est. replay cost: ${view.forecast_replay.total_cost.toFixed(1)} (unserved ${view.forecast_replay.unserved_cost.toFixed(1)})`;
+
+      let flagged = 0;
+      let maxP = 0;
+      let maxFid = "-";
+      view.feeders.forEach((f) => {
+        f.blocks.forEach((b) => { if (b.trip_flag === 1) flagged++; });
+        if (f.max_trip_prob > maxP) { maxP = f.max_trip_prob; maxFid = f.feeder_id; }
+      });
+      $("kpiRisk").textContent = `${flagged} Flagged Blocks`;
+      $("kpiRiskSub").textContent = `Highest risk: ${maxFid} (${(maxP * 100).toFixed(1)}%)`;
+
+      renderDispatchChart(view);
+      renderShedTable(view);
+      renderRiskTable(view);
+    }
+
+    function renderDispatchChart(view) {
+      const svg = $("dispatchSvg");
+      const W = 1120, H = 290;
+      const padL = 56, padR = 24, padT = 18, padB = 34;
+      const pw = W - padL - padR;
+      const ph = H - padT - padB;
+
+      const allVals = [...view.available_mw, ...view.uncontrolled_mw, ...view.net_load_mw];
+      const maxY = Math.ceil(Math.max(...allVals) * 1.12);
+      const xOf = (h) => padL + (h / 23) * pw;
+      const yOf = (v) => padT + ph - (v / maxY) * ph;
+
+      let out = `<defs>
+        <linearGradient id="netFill" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#22c55e" stop-opacity="0.28"/>
+          <stop offset="100%" stop-color="#22c55e" stop-opacity="0.02"/>
+        </linearGradient>
+      </defs>`;
+
+      // Horizontal grid lines
+      for (let i = 0; i <= 5; i++) {
+        const val = (maxY * i) / 5;
+        const y = yOf(val);
+        out += `<line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="#1e293b" stroke-width="1"/>`;
+        out += `<text x="${padL - 8}" y="${y + 4}" text-anchor="end" fill="#64748b" font-family="Fira Code, monospace" font-size="11">${val.toFixed(0)}</text>`;
+      }
+
+      // Deficit shading bars where uncontrolled > available
+      const stepW = pw / 23;
+      for (let h = 0; h < 24; h++) {
+        const x = xOf(h);
+        if (view.uncontrolled_mw[h] > view.available_mw[h]) {
+          out += `<rect x="${x - stepW * 0.42}" y="${padT}" width="${stepW * 0.84}" height="${ph}" fill="rgba(239,68,68,0.08)"/>`;
+        }
+        if (h % 2 === 0 || h === 23) {
+          out += `<text x="${x}" y="${H - 10}" text-anchor="middle" fill="#94a3b8" font-family="Fira Code, monospace" font-size="11">${String(h).padStart(2, "0")}:00</text>`;
+        }
+      }
+
+      const pathOf = (arr) => arr.map((v, i) => `${i === 0 ? "M" : "L"}${xOf(i).toFixed(1)},${yOf(v).toFixed(1)}`).join(" ");
+      const netPath = pathOf(view.net_load_mw);
+      const areaPath = `${netPath} L${xOf(23).toFixed(1)},${(padT + ph).toFixed(1)} L${xOf(0).toFixed(1)},${(padT + ph).toFixed(1)} Z`;
+
+      out += `<path d="${areaPath}" fill="url(#netFill)"/>`;
+      out += `<path d="${pathOf(view.uncontrolled_mw)}" fill="none" stroke="#38bdf8" stroke-width="2.3"/>`;
+      out += `<path d="${netPath}" fill="none" stroke="#22c55e" stroke-width="2.6"/>`;
+      out += `<path d="${pathOf(view.available_mw)}" fill="none" stroke="#ef4444" stroke-width="2.2" stroke-dasharray="6,4"/>`;
+
+      // Interactive hover hit strips
+      for (let h = 0; h < 24; h++) {
+        const x = xOf(h);
+        out += `<circle cx="${x}" cy="${yOf(view.net_load_mw[h])}" r="3.2" fill="#22c55e"/>`;
+        out += `<rect class="hr-hit" data-h="${h}" x="${x - stepW / 2}" y="${padT}" width="${stepW}" height="${ph}" fill="transparent" style="cursor:crosshair;"/>`;
+      }
+      svg.innerHTML = out;
+
+      const tip = $("chartTooltip");
+      svg.querySelectorAll(".hr-hit").forEach((el) => {
+        el.addEventListener("mousemove", (ev) => {
+          const h = parseInt(el.dataset.h, 10);
+          const shedFids = view.feeders.filter((f) => f.shed_h[h] === 1).map((f) => f.feeder_id);
+          tip.innerHTML = `
+            <div style="color:#38bdf8;font-weight:700;margin-bottom:4px;">${view.grid_station} · ${String(h).padStart(2, "0")}:00 PKT</div>
+            <div>Available: <strong>${view.available_mw[h].toFixed(2)} MW</strong></div>
+            <div>Uncontrolled: <strong style="color:#38bdf8;">${view.uncontrolled_mw[h].toFixed(2)} MW</strong></div>
+            <div>Net w/ Pickup: <strong style="color:#22c55e;">${view.net_load_mw[h].toFixed(2)} MW</strong></div>
+            <div>Headroom: <strong style="color:${view.headroom_mw[h] >= 0 ? "#86efac" : "#fca5a5"};">${view.headroom_mw[h].toFixed(2)} MW</strong></div>
+            <div style="margin-top:4px;color:#fcd34d;">Shed: ${shedFids.length ? shedFids.join(", ") : "None"}</div>
+          `;
+          const rect = $("chartWrap").getBoundingClientRect();
+          const lx = Math.min(ev.clientX - rect.left + 14, rect.width - 215);
+          const ly = Math.max(ev.clientY - rect.top - 95, 8);
+          tip.style.left = lx + "px";
+          tip.style.top = ly + "px";
+          tip.style.display = "block";
+        });
+        el.addEventListener("mouseleave", () => { tip.style.display = "none"; });
+      });
+    }
+
+    function renderShedTable(view) {
+      let html = `<thead><tr>
+        <th style="text-align:left;padding-left:10px;">Feeder</th>
+        <th>Wt</th>
+        <th>Off/6</th>
+        <th>MaxC/2</th>`;
+      for (let h = 0; h < 24; h++) html += `<th>${String(h).padStart(2, "0")}</th>`;
+      html += `</tr></thead><tbody>`;
+
+      view.feeders.forEach((f) => {
+        const critBadge = f.critical ? `<span class="badge badge-crit">CRIT</span>` : `<span class="badge badge-cat">${f.category.slice(0, 3).toUpperCase()}</span>`;
+        const offStyle = f.daily_shed_hrs > 6 ? "color:#ef4444;font-weight:700;" : "";
+        const conStyle = f.max_consec_shed > 2 ? "color:#ef4444;font-weight:700;" : "";
+        html += `<tr>
+          <td class="feeder-col"><strong>${f.feeder_id}</strong> ${critBadge}</td>
+          <td>${f.priority_weight.toFixed(1)}</td>
+          <td style="${offStyle}">${f.daily_shed_hrs}</td>
+          <td style="${conStyle}">${f.max_consec_shed}</td>`;
+        for (let h = 0; h < 24; h++) {
+          const isShed = f.shed_h[h] === 1;
+          const mult = f.pickup_h[h];
+          const mw = f.demand_h[h];
+          if (isShed) {
+            html += `<td class="cell-shed" title="${f.feeder_id} ${String(h).padStart(2,"0")}:00 SHED (forecast ${mw.toFixed(2)} MW)">OFF</td>`;
+          } else if (mult > 1.01) {
+            const eff = mw * mult;
+            html += `<td class="cell-pickup" title="${f.feeder_id} ${String(h).padStart(2,"0")}:00 PICK-UP x${mult.toFixed(2)} = ${eff.toFixed(2)} MW">${eff.toFixed(1)}</td>`;
+          } else {
+            html += `<td class="cell-on" title="${f.feeder_id} ${String(h).padStart(2,"0")}:00 ON ${mw.toFixed(2)} MW">${mw.toFixed(1)}</td>`;
+          }
+        }
+        html += `</tr>`;
+      });
+      html += `</tbody>`;
+      $("shedTable").innerHTML = html;
+    }
+
+    function renderRiskTable(view) {
+      let html = `<thead><tr>
+        <th style="text-align:left;padding-left:10px;">Feeder</th>
+        <th>Age / Loss</th>
+        <th>Complaints 00:00</th>
+        <th>B0 (00:00–06:00)</th>
+        <th>B1 (06:00–12:00)</th>
+        <th>B2 (12:00–18:00)</th>
+        <th>B3 (18:00–24:00)</th>
+      </tr></thead><tbody>`;
+
+      view.feeders.forEach((f) => {
+        html += `<tr>
+          <td class="feeder-col"><strong>${f.feeder_id}</strong> <span class="badge badge-cat">${f.category}</span></td>
+          <td>${f.transformer_age_years}y / ${f.loss_band}</td>
+          <td>${f.complaints_00}</td>`;
+        f.blocks.forEach((b) => {
+          const pct = (b.trip_prob * 100).toFixed(1);
+          const alpha = Math.min(0.45, 0.06 + b.trip_prob * 1.15);
+          const bg = b.trip_flag ? `rgba(239, 68, 68, ${Math.max(alpha, 0.25)})` : (b.trip_prob >= 0.12 ? `rgba(245, 158, 11, ${alpha})` : `rgba(34, 197, 94, 0.07)`);
+          const flagHtml = b.trip_flag ? ` <span class="badge badge-flag">TRIP RISK</span>` : "";
+          html += `<td class="risk-cell" style="background:${bg};">${pct}%${flagHtml}<div style="font-size:0.67rem;color:var(--text-secondary);font-weight:400;">util ${(b.peak_util * 100).toFixed(0)}%</div></td>`;
+        });
+        html += `</tr>`;
+      });
+      html += `</tbody>`;
+      $("riskTable").innerHTML = html;
+    }
+
+    $("windowSelect").addEventListener("change", (e) => {
+      selectedWindow = parseInt(e.target.value, 10);
+      renderStationView();
+    });
+
+    $("runPathBtn").addEventListener("click", async () => {
+      clearError();
+      const fp = $("folderPathInput").value.trim();
+      if (!fp) return showError("Enter a valid folder path.");
+      setLoading(true);
+      try {
+        const fd = new FormData();
+        fd.append("folder_path", fp);
+        const r = await fetch("/api/run-path", { method: "POST", body: fd });
+        const d = await r.json();
+        if (!r.ok) throw new Error(d.detail || "Inference failed");
+        applyRunResult(d);
+      } catch (e) {
+        showError(e.message);
+      } finally {
+        setLoading(false);
+      }
+    });
+
+    async function uploadFiles(fileList) {
+      if (!fileList || !fileList.length) return;
+      clearError();
+      setLoading(true);
+      try {
+        const fd = new FormData();
+        for (const f of fileList) fd.append("files", f, f.name);
+        const r = await fetch("/api/run-upload", { method: "POST", body: fd });
+        const d = await r.json();
+        if (!r.ok) throw new Error(d.detail || "Upload inference failed");
+        applyRunResult(d);
+      } catch (e) {
+        showError(e.message);
+      } finally {
+        setLoading(false);
+      }
+    }
+
+    $("pickFolderBtn").addEventListener("click", () => $("folderUpload").click());
+    $("pickZipBtn").addEventListener("click", () => $("zipUpload").click());
+    $("folderUpload").addEventListener("change", (e) => uploadFiles(e.target.files));
+    $("zipUpload").addEventListener("change", (e) => uploadFiles(e.target.files));
+
+    init();
+  </script>
+</body>
+</html>

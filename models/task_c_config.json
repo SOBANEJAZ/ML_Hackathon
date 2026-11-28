@@ -1,0 +1,119 @@
+{
+  "best_config": {
+    "solver": "v2",
+    "sigma_scale": 1.0,
+    "risk_mult": 1.0,
+    "rho_corr": 0.15,
+    "use_mc_polish": true,
+    "n_scenarios": 400,
+    "alpha_demand": 0.0,
+    "z_station": 0.0
+  },
+  "best_val_cost": 11063.218469644127,
+  "oracle_val_cost": 8980.551198145646,
+  "noshed_val_cost": 46271.54060298607,
+  "gap_to_oracle_pct": 23.190862404175395,
+  "n_cases": 75,
+  "grid_results": [
+    {
+      "solver": "v2",
+      "sigma_scale": 0.95,
+      "risk_mult": 0.85,
+      "rho_corr": 0.15,
+      "mc_polish": false,
+      "cost": 19707.929682699174,
+      "overloads": 26
+    },
+    {
+      "solver": "v2",
+      "sigma_scale": 1.0,
+      "risk_mult": 0.85,
+      "rho_corr": 0.15,
+      "mc_polish": false,
+      "cost": 20449.62132380167,
+      "overloads": 25
+    },
+    {
+      "solver": "v2",
+      "sigma_scale": 1.0,
+      "risk_mult": 1.0,
+      "rho_corr": 0.15,
+      "mc_polish": false,
+      "cost": 21013.771524641787,
+      "overloads": 32
+    },
+    {
+      "solver": "v2",
+      "sigma_scale": 1.05,
+      "risk_mult": 1.0,
+      "rho_corr": 0.2,
+      "mc_polish": false,
+      "cost": 22854.821294269695,
+      "overloads": 49
+    },
+    {
+      "solver": "v2",
+      "sigma_scale": 1.1,
+      "risk_mult": 1.0,
+      "rho_corr": 0.25,
+      "mc_polish": false,
+      "cost": 23791.829782636225,
+      "overloads": 42
+    },
+    {
+      "solver": "v2",
+      "sigma_scale": 1.15,
+      "risk_mult": 1.0,
+      "rho_corr": 0.25,
+      "mc_polish": false,
+      "cost": 26009.656318682097,
+      "overloads": 38
+    },
+    {
+      "solver": "v2",
+      "sigma_scale": 1.2,
+      "risk_mult": 1.15,
+      "rho_corr": 0.3,
+      "mc_polish": false,
+      "cost": 27498.680781233317,
+      "overloads": 52
+    },
+    {
+      "solver": "v2",
+      "sigma_scale": 0.95,
+      "risk_mult": 0.85,
+      "rho_corr": 0.15,
+      "mc_polish": true,
+      "cost": 11330.943707630107,
+      "overloads": 19
+    },
+    {
+      "solver": "v2",
+      "sigma_scale": 1.0,
+      "risk_mult": 0.85,
+      "rho_corr": 0.15,
+      "mc_polish": true,
+      "cost": 11190.661649470134,
+      "overloads": 15
+    },
+    {
+      "solver": "v2",
+      "sigma_scale": 1.0,
+      "risk_mult": 1.0,
+      "rho_corr": 0.15,
+      "mc_polish": true,
+      "cost": 11063.218469644127,
+      "overloads": 14
+    },
+    {
+      "solver": "v2",
+      "sigma_scale": 1.15,
+      "risk_mult": 1.0,
+      "rho_corr": 0.25,
+      "mc_polish": true,
+      "cost": 11934.022908368843,
+      "overloads": 17
+    }
+  ],
+  "elapsed_sec": 301.42
+}

@@ -13,6 +13,11 @@ venv/
 .mypy_cache/
 .ruff_cache/
 
+# Isolation & Raw Competition Data
+.worktrees/
+Start/
+artifacts/
+
 # Jupyter / Colab
 .ipynb_checkpoints/
 
@@ -24,16 +29,11 @@ venv/
 token.json
 credentials.json
 
-# Data, Models, and Large Artifacts (keep local / Google Drive)
+# Data, Models, and Large Artifacts
 data/*
 !data/.gitkeep
-models/*
-!models/.gitkeep
 outputs/*
 !outputs/.gitkeep
-submissions/*.csv
-submissions/*.parquet
-submissions/*.zip
 *.csv
 *.tsv
 *.parquet
@@ -54,6 +54,20 @@ submissions/*.zip
 *.tar
 *.tar.gz
 *.7z
+!logs/experiments.csv
+!submissions/**
+!submissions/**/*.csv
+!submissions/**/*.json
+!models/*.json
+!models/gpu/gpu_meta.json
+
+# Keep large binary model weights untracked by default
+models/*
+!models/.gitkeep
+!models/*.json
+!models/gpu/
+models/gpu/*
+!models/gpu/gpu_meta.json
 
 # ML Libraries
 catboost_info/

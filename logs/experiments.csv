@@ -1,0 +1,3 @@
+timestamp,run_name,b_all_rmse,b_all_r2,b_juloct_rmse,b_post26_rmse,a_all_auc,a_nested_f1,a_thr,a_juloct_auc,c_best_cost,c_oracle_cost,c_noshed_cost,notes
+2026-11-28 14:10:25,sub1_baseline_v1,0.33323,0.9598,0.34297,0.35884,0.77424,0.29295,0.135,0.76937,13401.2,8863.4,42843.9,V1 clean + LGB baseline + BigM MILP+MC
+2026-11-28 15:53:48,sub2_v2_super,0.23928,0.97923,0.24078,0.25761,0.77771,0.29872,0.1325,0.77271,11063.2,8980.6,46271.5,V2 cleaner + 6-day workweek + shape priors + CPU LGB + Colab GPU CatBoost/XGB/ResNet + V2 Convex-Risk MILP + Incremental MC

@@ -6,6 +6,7 @@ import hashlib
 import io
 import json
 import os
+import shutil
 import subprocess
 import tempfile
 import time
@@ -81,16 +82,17 @@ def run(bundle, result, wait_minutes, gpu):
             if time.monotonic() >= deadline:
                 raise SystemExit(f"Input bundle missing at {bundle}")
             time.sleep(2)
-        with zipfile.ZipFile(bundle) as archive:
-            required = {"feeder24.py", "src/optimization.py", "data/feeders.csv",
-                        "artifacts/feeder24.npz", "tools/colab_job.py"}
-            if required.difference(archive.namelist()) or archive.testzip():
-                raise SystemExit("Input bundle is incomplete or damaged.")
-            job_source = archive.read("tools/colab_job.py")
         with tempfile.TemporaryDirectory(prefix="feeder24-cli-") as tmp:
             folder = Path(tmp)
+            snapshot = folder / "input.zip"
+            shutil.copyfile(bundle, snapshot)
             script = folder / "colab_job.py"
-            script.write_bytes(job_source)
+            with zipfile.ZipFile(snapshot) as archive:
+                required = {"feeder24.py", "src/optimization.py", "data/feeders.csv",
+                            "artifacts/feeder24.npz", "tools/colab_job.py"}
+                if required.difference(archive.namelist()) or archive.testzip():
+                    raise SystemExit("Input bundle is incomplete or damaged.")
+                script.write_bytes(archive.read("tools/colab_job.py"))
             cli = ["colab", "--config", str(folder / "sessions.json")]
             name = "codex-feeder24-" + uuid.uuid4().hex[:10]
             options = [gpu] if gpu else ["L4", "A100", "T4"]
@@ -106,7 +108,7 @@ def run(bundle, result, wait_minutes, gpu):
             else:
                 raise SystemExit("Colab could not allocate any of the requested GPUs.")
             try:
-                subprocess.run([*cli, "upload", "-s", name, str(bundle), "content/feeder24-input.zip"], check=True)
+                subprocess.run([*cli, "upload", "-s", name, str(snapshot), "content/feeder24-input.zip"], check=True)
                 try:
                     subprocess.run([*cli, "exec", "-s", name, "--timeout", "0", "-f", str(script)], check=True)
                 finally:
@@ -116,7 +118,7 @@ def run(bundle, result, wait_minutes, gpu):
                         subprocess.run([*cli, "download", "-s", name, "content/feeder24-result.zip",
                                         str(partial)], check=True)
                         with zipfile.ZipFile(partial) as archive:
-                            status = verify_result(archive, bundle)
+                            status = verify_result(archive, snapshot)
                         os.replace(partial, result)
                     finally:
                         partial.unlink(missing_ok=True)

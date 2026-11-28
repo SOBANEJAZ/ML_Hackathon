@@ -1,0 +1,10 @@
+{
+  "component": "agy",
+  "file": "models/task_b_bundle.joblib",
+  "change": "Lossless joblib storage recompression from zlib to XZ. joblib selects the decoder from the file signature.",
+  "original_bytes": 66740418,
+  "packaged_bytes": 55526916,
+  "original_sha256": "8d22ed3d860a7ceb90137a1ade88387e57cad887ac7daf3fabde7959bc84b321",
+  "packaged_sha256": "66f9e17c021ed63624ef01556f59401ab9aab188a56824b19df5370b62ca84cc",
+  "uncompressed_pickle_sha256": "5d361a6bbc370b1f07987e3e02400924cf6d191beeb8b781175e15c7a600bb86"
+}

@@ -1,0 +1,19 @@
+{
+  "best_config": {
+    "solver": "beam",
+    "sigma_scale": 1.0,
+    "risk_mult": 1.0,
+    "rho_corr": 0.15,
+    "use_mc_polish": true,
+    "n_scenarios": 400,
+    "alpha_demand": 0.0,
+    "z_station": 0.0
+  },
+  "best_val_cost": 27010.067263123623,
+  "reference_val_cost": 28053.76467246057,
+  "noshed_val_cost": 67432.74405285332,
+  "n_cases": 75,
+  "overload_station_hours": 55,
+  "reference_overload_station_hours": 95,
+  "validation_file": "logs/planner_validation.json"
+}

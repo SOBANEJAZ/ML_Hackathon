@@ -24,36 +24,16 @@ venv/
 token.json
 credentials.json
 
-# Data, Models, and Large Artifacts (keep local / Google Drive)
-data/*
-!data/.gitkeep
-models/*
-!models/.gitkeep
-outputs/*
-!outputs/.gitkeep
-submissions/*.csv
-submissions/*.parquet
-submissions/*.zip
-*.csv
-*.tsv
-*.parquet
-*.feather
-*.arrow
-*.h5
-*.hdf5
-*.pkl
-*.pickle
-*.joblib
-*.pt
-*.pth
-*.ckpt
-*.safetensors
-*.onnx
-*.bin
-*.zip
-*.tar
-*.tar.gz
-*.7z
+# Local scratch, datasets, and evaluation workspaces
+/data/*
+!/data/.gitkeep
+/outputs/*
+!/outputs/.gitkeep
+/Start/
+/ModelLab/
+/BenchmarkResults/
+/SyntheticTests/
+/.worktrees/
 
 # ML Libraries
 catboost_info/

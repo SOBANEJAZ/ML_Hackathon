@@ -1,0 +1,27 @@
+# Competition data (large raw datasets — never commit)
+data/
+
+# Caches & superseded model artifacts (keep ONLY active production v4_bundle.joblib + ref CSVs + metadata.json)
+models/v3_cache/
+models/v4_cache/
+models/v2_bundle.joblib
+models/v3_bundle.joblib
+models/task_*_lgbm.joblib
+models/model.joblib
+models/baseline_config.json
+models/*.png
+
+# Old non-final submissions (keep ONLY final winning submissions/sub4/)
+submissions/sub1/
+submissions/sub2/
+submissions/sub3/
+
+# Archives, Python caches, virtual environments, temporary folders
+*.zip
+__pycache__/
+*.pyc
+*.pyo
+.venv/
+tmp_*
+.DS_Store
+Thumbs.db

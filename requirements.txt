@@ -1,2 +1,13 @@
-# Extra packages beyond standard Google Colab environment
-# Add task-specific dependencies once dataset and problem statement are confirmed
+# Unified Python 3.12 dependencies for all four FEEDER-24 models and the Streamlit Control Room.
+# pandas < 3.0 keeps AGY, Retro, Hybrid, and Streamlit compatible in a single environment.
+numpy>=2.0,<3.0
+pandas>=2.2,<3.0
+scipy>=1.14,<2.0
+scikit-learn>=1.6,<2.0
+lightgbm>=4.5,<5.0
+xgboost-cpu>=2.1,<4.0; sys_platform == "linux" and platform_machine == "x86_64"
+xgboost>=2.1,<4.0; sys_platform != "linux" or platform_machine != "x86_64"
+catboost>=1.2.7,<2.0
+joblib>=1.4,<2.0
+streamlit>=1.45,<2.0
+altair>=5.5,<7.0

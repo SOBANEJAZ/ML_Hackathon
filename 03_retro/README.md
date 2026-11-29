@@ -1,21 +1,29 @@
-# FEEDER-24 — Lahore 11 kV Load Dispatch & Outage Prevention System
+# 03 · Retro (`mlthingy` v4 — FEEDER-24)
 
-End-to-end, leak-free ML + Convex Stochastic MILP system for **Technoverse 5.0 (FEEDER-24)**:
-- **Task A (Trip Risk):** 6-hour block trip probability & flag (`ROC-AUC 0.8002`, `PR-AUC 0.3351`, `LogLoss 0.1975`, cut-off `0.214`)
+> Part of the unified FEEDER-24 repository. See the [root README](../README.md) or [Model Usage Guide](../docs/MODEL_GUIDE.md) to run Retro alongside Codex, AGY, and Hybrid in the Streamlit control room (`streamlit run app.py`).
+
+End-to-end ML and convex stochastic MILP solution for **Technoverse 5.0 (FEEDER-24)**:
+- **Task A (Trip Risk):** 6-hour block trip probability and flag (`ROC-AUC 0.8002`, `PR-AUC 0.3351`, `LogLoss 0.1975`, cutoff `0.214`)
 - **Task B (Demand Forecast):** 24-hour unconstrained feeder demand (`RMSE 0.3693 MW`, `5-fold CV 0.3707`, `MAE 0.2222 MW`, `R² 0.9564`)
-- **Task C (Optimal Shedding):** Parallel HiGHS Convex Piecewise-Linear Expected-Overload MILP with CLPU (`+12% × k`) protection (**`16,013`** 15-window replay cost vs `77,982` shed-nothing — **`-79.5%`**, `3-fold OOF 16,186`, `0` critical feeders shed)
-- **Footprint & Speed:** **`6.54 MB`** single compressed bundle (`models/v4_bundle.joblib`, `0.14s` load) · **`20.66 s`** full 15-window end-to-end inference with zero retraining.
+- **Task C (Optimal Shedding):** Parallel HiGHS convex piecewise-linear expected-overload MILP with CLPU (`+12% × k`) protection (`16,013` 15-window replay cost vs `77,982` shed-nothing — `-79.5%`, `0` critical feeders shed)
+- **Footprint and Speed:** `6.54 MB` compressed bundle (`models/v4_bundle.joblib`, `0.14 s` load) · `~21 s` full 15-window inference on CPU. Archived official solutions live in [`submissions/sub4/`](submissions/sub4/).
 
 ## Quick Start
 
 ### 1. Install Dependencies
+
+Use Python 3.12 with `pandas < 3.0` (either the root `.venv` or this folder's `requirements.txt`):
+
 ```bash
+cd 03_retro
 pip install -r requirements.txt
 ```
 
-### 2. Run End-to-End Inference on Any Folder (Zero Retraining, ~21s)
+### 2. Run End-to-End Inference on Any Folder
+
 ```bash
-python src/predict_folder.py --input_dir data/test --output_dir submissions/sub4
+cd 03_retro
+python src/predict_folder.py --input_dir /path/to/data/test --root_data_dir /path/to/data --output_dir ../outputs/retro
 ```
 *(Automatically locates nested folders and resolves `feeders.csv` / `calendar.csv` from `--input_dir`, `--root_data_dir`, parent dir, `data/`, or bundled `models/ref_*.csv`.)*
 

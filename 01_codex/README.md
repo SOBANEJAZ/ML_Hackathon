@@ -1,4 +1,6 @@
-# FEEDER-24
+# 01 · Codex (FEEDER-24 Pure-NumPy Release)
+
+> Part of the unified FEEDER-24 repository. See the [root README](../README.md) or [Model Usage Guide](../docs/MODEL_GUIDE.md) to compare all four models in the Streamlit control room (`streamlit run app.py`).
 
 Forecast hourly feeder demand, estimate six-hour trip risk and schedule load shedding for the five grid stations in the Technoverse 5.0 challenge. The command-line report shows each feeder’s forecast, the station supply, planned draw with pickup, and the feeders to switch off.
 
@@ -6,9 +8,10 @@ The current release processes all 15 public windows in a median of **1.86 second
 
 ## Run a forecast
 
-Use Python 3.10 or later. The checkout includes the trained model and its feeder catalog. NumPy is the only package dependency.
+Use Python 3.10 or later. From this directory (`01_codex/`), the checkout includes the trained model (`artifacts/feeder24.npz`) and its feeder catalog. NumPy is the only package dependency.
 
 ```sh
+cd 01_codex
 python -m pip install -r requirements.txt
 python feeder24.py predict --test /path/to/data/test --out run --station GS1 --date 2026-07-08
 ```

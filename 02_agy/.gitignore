@@ -1,0 +1,90 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+dist/
+*.egg-info/
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Isolation & Raw Competition Data
+.worktrees/
+Start/
+artifacts/
+
+# Jupyter / Colab
+.ipynb_checkpoints/
+
+# Secrets & Environment
+.env
+.env.*
+*.pem
+*.key
+token.json
+credentials.json
+
+# Data, Models, and Large Artifacts
+data/*
+!data/.gitkeep
+outputs/*
+!outputs/.gitkeep
+*.csv
+*.tsv
+*.parquet
+*.feather
+*.arrow
+*.h5
+*.hdf5
+*.pkl
+*.pickle
+*.joblib
+*.pt
+*.pth
+*.ckpt
+*.safetensors
+*.onnx
+*.bin
+*.zip
+*.tar
+*.tar.gz
+*.7z
+!logs/experiments.csv
+!submissions/**
+!submissions/**/*.csv
+!submissions/**/*.json
+# Offline inference bundles, static lookups, and out-of-fold validation artifacts
+models/*
+!models/.gitkeep
+!models/*.json
+!models/task_?_bundle.joblib
+!models/task_?_oof.pkl
+!models/feeders.csv
+!models/calendar.csv
+!models/gpu/
+models/gpu/*
+!models/gpu/gpu_meta.json
+!models/gpu/*.cbm
+!models/gpu/*.ubj
+!models/gpu/nn_task_?.npz
+!models/gpu/gpu_task_?_oof.npz
+
+# ML Libraries
+catboost_info/
+mlruns/
+wandb/
+lightning_logs/
+tensorboard_logs/
+
+# OS / Editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.swp
+*.swo

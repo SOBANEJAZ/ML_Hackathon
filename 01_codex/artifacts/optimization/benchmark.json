@@ -1,0 +1,43 @@
+{
+  "python": "3.13.16",
+  "machine": "x86_64",
+  "numpy": "2.4.6",
+  "baseline_engine": "published",
+  "baseline": {
+    "seconds": [
+      2.7825724789999526,
+      2.7955973870000435,
+      2.7476276609999672,
+      2.7279007849999743,
+      2.7640556970000034
+    ],
+    "median_seconds": 2.7640556970000034,
+    "model_bytes": 189235,
+    "model_sha256": "e99d96de0a66bbbf9980bf95d9705b28b2de640fbbb79d448c88b8084d032e7b",
+    "prediction_zip_sha256": "2098dfd885b3d6dee646f7e02c7eed0a166cb54a285e769588ef3e9e6e49ddb5",
+    "rows": {
+      "a": 2400,
+      "b": 14400,
+      "c": 14400
+    }
+  },
+  "selected": {
+    "seconds": [
+      2.3352686510000353,
+      2.332404800000006,
+      2.329924752000011,
+      2.3517484019999984,
+      2.332699396999999
+    ],
+    "median_seconds": 2.332699396999999,
+    "model_bytes": 189235,
+    "model_sha256": "e99d96de0a66bbbf9980bf95d9705b28b2de640fbbb79d448c88b8084d032e7b",
+    "prediction_zip_sha256": "2098dfd885b3d6dee646f7e02c7eed0a166cb54a285e769588ef3e9e6e49ddb5",
+    "rows": {
+      "a": 2400,
+      "b": 14400,
+      "c": 14400
+    }
+  },
+  "elapsed_this_invocation_seconds": 283.149511685
+}

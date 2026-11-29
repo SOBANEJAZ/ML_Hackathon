@@ -1,0 +1,171 @@
+{
+  "experiment": "components",
+  "choices": {
+    "trip": "causes-4-0.5",
+    "demand": "anchor-7-0.7",
+    "plan": "baseline"
+  },
+  "development_months": [
+    "2025-07",
+    "2025-09",
+    "2025-11"
+  ],
+  "confirmation_months": [
+    "2026-01",
+    "2026-04"
+  ],
+  "supply_multipliers": [
+    0.95,
+    1.0,
+    1.05
+  ],
+  "candidates": {
+    "trip": {
+      "baseline": {
+        "method": "baseline",
+        "depth": 0,
+        "blend": 0.0
+      },
+      "stable-cut": {
+        "method": "stable",
+        "depth": 0,
+        "blend": 0.0
+      },
+      "direct-4-0.5": {
+        "method": "direct",
+        "depth": 4,
+        "blend": 0.5
+      },
+      "direct-4-1.0": {
+        "method": "direct",
+        "depth": 4,
+        "blend": 1.0
+      },
+      "direct-6-0.5": {
+        "method": "direct",
+        "depth": 6,
+        "blend": 0.5
+      },
+      "direct-6-1.0": {
+        "method": "direct",
+        "depth": 6,
+        "blend": 1.0
+      },
+      "causes-4-0.5": {
+        "method": "causes",
+        "depth": 4,
+        "blend": 0.5
+      },
+      "causes-4-1.0": {
+        "method": "causes",
+        "depth": 4,
+        "blend": 1.0
+      },
+      "causes-6-0.5": {
+        "method": "causes",
+        "depth": 6,
+        "blend": 0.5
+      },
+      "causes-6-1.0": {
+        "method": "causes",
+        "depth": 6,
+        "blend": 1.0
+      },
+      "hourly-4-0.5": {
+        "method": "hourly",
+        "depth": 4,
+        "blend": 0.5
+      },
+      "hourly-4-1.0": {
+        "method": "hourly",
+        "depth": 4,
+        "blend": 1.0
+      },
+      "hourly-6-0.5": {
+        "method": "hourly",
+        "depth": 6,
+        "blend": 0.5
+      },
+      "hourly-6-1.0": {
+        "method": "hourly",
+        "depth": 6,
+        "blend": 1.0
+      }
+    },
+    "demand": {
+      "baseline": {
+        "method": "baseline",
+        "depth": 0,
+        "blend": 0.0
+      },
+      "adaptive-0-0.5": {
+        "method": "adaptive",
+        "depth": 0,
+        "blend": 0.5
+      },
+      "adaptive-0-1.0": {
+        "method": "adaptive",
+        "depth": 0,
+        "blend": 1.0
+      },
+      "anchor-5-0.35": {
+        "method": "anchor",
+        "depth": 5,
+        "blend": 0.35
+      },
+      "anchor-5-0.7": {
+        "method": "anchor",
+        "depth": 5,
+        "blend": 0.7
+      },
+      "anchor-5-1.0": {
+        "method": "anchor",
+        "depth": 5,
+        "blend": 1.0
+      },
+      "anchor-7-0.35": {
+        "method": "anchor",
+        "depth": 7,
+        "blend": 0.35
+      },
+      "anchor-7-0.7": {
+        "method": "anchor",
+        "depth": 7,
+        "blend": 0.7
+      },
+      "anchor-7-1.0": {
+        "method": "anchor",
+        "depth": 7,
+        "blend": 1.0
+      }
+    },
+    "plan": {
+      "baseline": {
+        "width": 36,
+        "sweeps": 0,
+        "margin": null
+      },
+      "beam16": {
+        "width": 16,
+        "sweeps": 0,
+        "margin": null
+      },
+      "refine8": {
+        "width": 8,
+        "sweeps": 1,
+        "margin": null
+      },
+      "refine8-margin": {
+        "width": 8,
+        "sweeps": 1,
+        "margin": 0.025
+      },
+      "refine16": {
+        "width": 16,
+        "sweeps": 2,
+        "margin": 0.015
+      }
+    }
+  },
+  "experiment_id": "a53bfc659ab5675ffbb4ba59ab8b36d94bbf9c6f3ff5a8d999878ab77269437f"
+}

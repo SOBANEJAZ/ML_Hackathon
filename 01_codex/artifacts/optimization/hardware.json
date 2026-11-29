@@ -1,0 +1,6 @@
+{
+  "task_type": "GPU",
+  "catboost_version": "1.2.10",
+  "numpy_version": "2.4.6",
+  "nvidia_smi": "NVIDIA L4, 23034 MiB, 580.82.07"
+}

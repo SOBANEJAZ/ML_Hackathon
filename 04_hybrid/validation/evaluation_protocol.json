@@ -1,0 +1,9 @@
+{
+  "frozen_design": "2026-11-28 17:24 PKT",
+  "incumbent": "ModelLab/candidates/retro, the upgraded mlthingy submission",
+  "fresh_synthetic": [{"name":"new1","start":"2030-11-04","seed":73182957},{"name":"new2","start":"2031-11-04","seed":837165023}],
+  "fresh_recorded": "The last unused recorded target offset, five days before each of the 15 official target dates. Public histories from the same 15 source windows. No target labels or official test history used to fit hybrid weights.",
+  "prior_benchmarks": "The 135 prior synthetic and 90 historical target dates are secondary, previously seen evidence. Historical metrics use measured, non-censored proxies.",
+  "selection_rule": "Use the earlier FEEDER-24 rule. One third each for trip, demand and dispatch. Average ROC-AUC and F1 shortfalls for trip. For trips and demand use 60% observed and 40% simulated, and for dispatch use complete simulated cost. Calculate proportional shortfalls relative to the four compared models. Recommend switching from mlthingy if the hybrid has a lower fresh aggregate shortfall and passes official and fresh-folder validation. Show domain tradeoffs.",
+  "locked": "Freeze weights before scoring fresh cases. No tuning on scoreboard outcomes."
+}

@@ -1,0 +1,50 @@
+{
+  "full_component_official_csvs_identical": 9,
+  "hybrid_live_vs_cached_official_csvs_identical": 3,
+  "dashboard": {
+    "station_days": 75,
+    "trip_blocks": 2400,
+    "feeder_hours": 14400,
+    "critical_shed": 0
+  },
+  "offline_browser": {
+    "station_day_selection": true,
+    "keyboard": true,
+    "mobile_width_px": 375,
+    "csv_downloads_match": 3,
+    "network_requests": 0
+  },
+  "extracted_fresh_window": {
+    "target_date": "2026-09-18",
+    "window_id": "independent/window-901",
+    "row_ids": "opaque strings, restored in query order",
+    "static_tables": "separate directory",
+    "packed_agy_bundle_sha256": "66f9e17c021ed63624ef01556f59401ab9aab188a56824b19df5370b62ca84cc",
+    "comparison_to_full_official_slice": {
+      "a": {
+        "rows": 160,
+        "max_numeric_difference": {
+          "trip_prob": 0.0,
+          "trip_flag": 0.0
+        }
+      },
+      "b": {
+        "rows": 960,
+        "max_numeric_difference": {
+          "demand_mw": 0.0
+        }
+      },
+      "c": {
+        "rows": 960,
+        "max_numeric_difference": {
+          "shed": 0.0
+        }
+      }
+    }
+  },
+  "independent_cold_official_repeat": {
+    "seconds": 50.518,
+    "matched_official_csvs": 3,
+    "lossless_xz_agy_bundle": true
+  }
+}
